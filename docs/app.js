@@ -826,6 +826,34 @@ function App() {
     return () => removeEventListener("keydown", k);
   }, []);
   const sideRef = useRef();
+  const prevSlug = useRef(slug);
+  useLayoutEffect(() => {
+    const aside = sideRef.current, prev = prevSlug.current;
+    prevSlug.current = slug;
+    if (!aside || !prev || prev === slug || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = aside.querySelector('a[href="#' + slug + '"]'), from = aside.querySelector('a[href="#' + prev + '"]');
+    if (!to || !from) return;
+    const ar = aside.getBoundingClientRect(), r1 = from.getBoundingClientRect(), r2 = to.getBoundingClientRect();
+    const y1 = r1.top + r1.height / 2, y2 = r2.top + r2.height / 2, dy = y1 - y2;
+    if (Math.abs(dy) < 1) return;
+    aside.querySelectorAll(".side-ind").forEach((d) => d.remove());
+    aside.querySelectorAll("a.is-landing").forEach((a) => a.classList.remove("is-landing"));
+    const dot = document.createElement("span");
+    dot.className = "side-ind";
+    dot.setAttribute("aria-hidden", "true");
+    dot.style.left = r2.left - ar.left + aside.scrollLeft + "px";
+    dot.style.top = y2 - ar.top + aside.scrollTop - 3 + "px";
+    aside.appendChild(dot);
+    to.classList.add("is-landing");
+    const ms = Math.min(420, 240 + Math.abs(dy) * 0.12);
+    const anim = dot.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "translateY(0)" }], { duration: ms, easing: "cubic-bezier(.22,1,.36,1)" });
+    const done = () => {
+      dot.remove();
+      to.classList.remove("is-landing");
+    };
+    anim.onfinish = done;
+    anim.oncancel = done;
+  }, [slug]);
   const toc = p.kind === "doc" ? docSections[p.slug] : sectionsFor(p);
   return /* @__PURE__ */ h(ShapeCtx.Provider, { value: shape }, /* @__PURE__ */ h(ToolsCtx.Provider, { value: { shape, setShape, theme, setTheme } }, /* @__PURE__ */ h("header", { className: "top", "aria-label": "Site" }, /* @__PURE__ */ h("button", { className: "ico menu", "aria-label": "Open navigation", "aria-expanded": nav, onClick: () => setNav(!nav) }, /* @__PURE__ */ h(Svg, { n: nav ? "x" : "list" })), /* @__PURE__ */ h("a", { className: "brand", href: "#introduction" }, /* @__PURE__ */ h("img", { src: "logo.png", alt: "", width: "20", height: "20" }), "Forui"), /* @__PURE__ */ h("span", { className: "sp" }), /* @__PURE__ */ h("button", { className: "search", onClick: () => setPal(true), "aria-label": "Search components" }, /* @__PURE__ */ h(Svg, { n: "magnifying-glass" }), /* @__PURE__ */ h("span", null, "Search components"), /* @__PURE__ */ h("kbd", { className: "kbd" }, "\u2318K")), shapeBtn("left"), /* @__PURE__ */ h(DS.Tooltip, { content: theme === "dark" ? "Light theme" : "Dark theme", side: "left" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": theme === "dark" ? "Switch to light theme" : "Switch to dark theme", onClick: () => setTheme(theme === "dark" ? "light" : "dark") }, /* @__PURE__ */ h(Svg, { n: theme === "dark" ? "moon" : "sun" })))), /* @__PURE__ */ h("div", { className: "frame" }, nav && /* @__PURE__ */ h("div", { className: "scrim", onClick: () => setNav(false) }), /* @__PURE__ */ h("aside", { ref: sideRef, className: "side" + (nav ? " open" : ""), "aria-label": "Docs" }, /* @__PURE__ */ h("div", { className: "side-head" }, /* @__PURE__ */ h("a", { className: "brand", href: "#introduction" }, /* @__PURE__ */ h("img", { src: "logo.png", alt: "", width: "20", height: "20" }), "Forui")), /* @__PURE__ */ h("div", { className: "side-tabs" }, /* @__PURE__ */ h(
     DS.Tabs,

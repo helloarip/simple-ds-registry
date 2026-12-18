@@ -839,3 +839,11 @@ body{background:var(--color-bg-subtle)}
 .wb-codecard{border-left:0}
 @media (min-width:1201px){.wb-codecard{border-right:0}}
 .steps-h{margin:32px 0 4px;font-size:20px;line-height:28px;font-weight:500;color:var(--color-text-primary)}.steps-h:first-child{margin-top:0}.steps+.steps-h{margin-top:40px}
+
+/* active dot: rows make room for it smoothly, and a single dot slides between rows on page change */
+.side a::before{content:"";flex:none;width:0;height:6px;margin-right:-8px;border-radius:var(--radius-full);background:transparent;
+  transition:width 260ms cubic-bezier(.22,1,.36,1),margin-right 260ms cubic-bezier(.22,1,.36,1)}
+.side a[aria-current]::before{width:6px;margin-right:0;background:var(--blue-500)}
+.side a.is-landing::before{opacity:0}
+.side .side-ind{position:absolute;width:6px;height:6px;border-radius:var(--radius-full);background:var(--blue-500);pointer-events:none;z-index:1;will-change:transform}
+@media (prefers-reduced-motion: reduce){.side a::before{transition:none}}
