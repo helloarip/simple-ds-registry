@@ -40,6 +40,8 @@ Without the namespace, use the full URL:
 
 | Item | What it is |
 | --- | --- |
+| `theme` | Tokens as CSS variables: `:root` (light), `.dark` and `[data-theme="dark"]`, `[data-shape="square"]`, plus the shimmer and progress keyframes |
+| `utils` | `cn()` (clsx + tailwind-merge) |
 | `button` | A pill-shaped button: primary, secondary, ghost or link, in 32 or 40px, with an optional spinner. Built on Base UI Button |
 | `icon-button` | A square, icon-only button that needs an accessible label. Built on Base UI Button |
 | `spinner` | A 1.25px ring that turns once every 800ms |
