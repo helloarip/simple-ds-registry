@@ -739,8 +739,8 @@ body{background:var(--color-bg-subtle)}
 @media (max-width:960px){.wb-bar .tools .ico:not(:last-child){display:none}.wb-bar .tools>span:not(:last-child){display:none}}
 @media (max-width:760px){.wb-props,.wb.has-props .wb-props{margin:0}}
 @media (max-width:960px){.wb-bar{display:none}}
-/* preview card: FigJam-style dot grid (border/strong dots on bg/default, 16px apart) */
-.wb-stage,.wb.has-props .wb-stage{background-color:var(--color-bg-default);background-image:radial-gradient(circle at center,var(--color-border-strong) 1px,transparent 1.2px);background-size:16px 16px;background-position:center center;background-attachment:local}
+/* preview card: plain bg/default */
+.wb-stage,.wb.has-props .wb-stage{background-color:var(--color-bg-default);background-image:none}
 /* sidebar wheel-roll on scroll, as before: rows near the bottom edge tilt back and fade in as they scroll up
    (selectors follow the new markup: .ns > .ng > a) */
 @supports (animation-timeline: view()) {
