@@ -851,3 +851,10 @@ body{background:var(--color-bg-subtle)}
 .tools .ico:hover,.ws-cmd__cp:hover{background:var(--color-bg-subtle)}
 /* the tools bar's column clips sideways, so the last button's tooltip opens from its right edge leftwards */
 .tools > :last-child .pg-tooltip--bottom{left:auto;right:0;transform:none}
+/* Keyboard: a two-column list, keys on the left in neutral keycaps, what they do on the right */
+.ws-keys{margin:8px 0 0;padding:0;border-top:1px solid var(--color-border-subtle)}
+.ws-keys>div{display:grid;grid-template-columns:136px minmax(0,1fr);align-items:start;gap:16px;padding:12px 0;border-bottom:1px solid var(--color-border-subtle)}
+.ws-keys>div:last-child{border-bottom:0}
+.ws-keys dt{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.ws-keys kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 8px;box-sizing:border-box;border:1px solid var(--color-border-default);border-radius:var(--radius-full);background:var(--color-bg-default);box-shadow:none;font:400 12px/16px 'Geist Mono',ui-monospace,monospace;color:var(--color-text-primary)}
+.ws-keys dd{margin:0;padding:2px 0 0;font-size:14px;line-height:20px;color:var(--color-text-secondary)}
