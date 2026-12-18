@@ -847,3 +847,7 @@ body{background:var(--color-bg-subtle)}
 .side a.is-landing::before{opacity:0}
 .side .side-ind{position:absolute;width:6px;height:6px;border-radius:var(--radius-full);background:var(--blue-500);pointer-events:none;z-index:1;will-change:transform}
 @media (prefers-reduced-motion: reduce){.side a::before{transition:none}}
+/* shell icon buttons: hover uses bg/subtle */
+.tools .ico:hover,.ws-cmd__cp:hover{background:var(--color-bg-subtle)}
+/* the tools bar's column clips sideways, so the last button's tooltip opens from its right edge leftwards */
+.tools > :last-child .pg-tooltip--bottom{left:auto;right:0;transform:none}
