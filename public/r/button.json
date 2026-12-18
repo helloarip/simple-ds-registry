@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "title": "Button",
+  "description": "A pill-shaped button: primary, secondary, ghost or link, in 32 or 40px, with an optional spinner. Built on the Base UI Button primitive.",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/spinner.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/button.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Button as ButtonPrimitive } from \"@base-ui/react/button\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\nconst buttonVariants = cva(\n  [\n    \"relative inline-flex shrink-0 items-center justify-center whitespace-nowrap font-sans font-medium select-none\",\n    \"rounded-(--radius-control) border outline-none\",\n    \"transition-[background-color,border-color,color,scale] duration-(--duration-fast) ease-(--ease-standard)\",\n    \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)\",\n    \"not-data-disabled:active:scale-[0.96] motion-reduce:active:scale-100\",\n    \"data-disabled:cursor-not-allowed data-disabled:shadow-none data-disabled:text-(--color-text-muted)\",\n    \"[&_svg]:pointer-events-none [&_svg]:shrink-0\",\n  ],\n  {\n    variants: {\n      variant: {\n        primary: [\n          \"border-(--color-bg-brand) bg-(--color-bg-brand) text-(--color-text-inverse) shadow-(--shadow-button-primary)\",\n          \"hover:bg-(--color-bg-brand-edge) data-disabled:bg-(--color-bg-subtle) data-disabled:border-(--color-bg-subtle)\",\n        ],\n        secondary: [\n          \"border-(--color-border-default) bg-(--color-bg-default) text-(--color-text-primary) shadow-(--shadow-button-secondary)\",\n          \"hover:border-(--color-border-strong)\",\n          \"data-disabled:bg-(--color-bg-subtle) data-disabled:border-(--color-bg-subtle)\",\n        ],\n        ghost: \"border-transparent text-(--color-text-secondary) hover:bg-(--color-bg-muted) hover:text-(--color-text-primary)\",\n        link: [\n          \"h-auto! border-0 px-0! rounded-none text-(--color-text-secondary) underline underline-offset-3 decoration-1\",\n          \"hover:text-(--color-text-primary) hover:decoration-2 active:scale-100\",\n        ],\n      },\n      size: {\n        sm: \"h-8 gap-0.5 px-3 text-sm leading-5 [&_svg]:size-4\",\n        md: \"h-10 gap-2 px-4 text-base leading-6 [&_svg]:size-5\",\n      },\n    },\n    defaultVariants: { variant: \"primary\", size: \"md\" },\n  }\n)\n\ntype ButtonProps = ButtonPrimitive.Props &\n  VariantProps<typeof buttonVariants> & {\n    /** Shows a spinner in place of the left icon and sets aria-busy; the button keeps its width. */\n    loading?: boolean\n    iconLeft?: React.ReactNode\n    iconRight?: React.ReactNode\n  }\n\nfunction Button({ className, variant, size, loading = false, iconLeft, iconRight, disabled, children, ...props }: ButtonProps) {\n  const lead = loading ? <Spinner size={size === \"sm\" ? 16 : 20} label=\"\" aria-hidden /> : iconLeft\n  return (\n    <ButtonPrimitive\n      data-slot=\"button\"\n      className={cn(buttonVariants({ variant, size }), loading && \"cursor-progress\", className)}\n      disabled={disabled}\n      aria-busy={loading || undefined}\n      {...props}\n    >\n      {lead}\n      {children != null && <span className=\"px-0.5\">{children}</span>}\n      {iconRight}\n    </ButtonPrimitive>\n  )\n}\n\nexport { Button, buttonVariants }\nexport type { ButtonProps }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

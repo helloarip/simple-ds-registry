@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field",
+  "title": "Field",
+  "description": "Label, description and error for any form control. Built on Base UI Field.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/field.tsx",
+      "content": "\"use client\"\n\nimport { Field as FieldPrimitive } from \"@base-ui/react/field\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** Wraps one control with its label, description and error. Gap 8px. */\nfunction Field({ className, ...props }: FieldPrimitive.Root.Props) {\n  return <FieldPrimitive.Root data-slot=\"field\" className={cn(\"flex min-w-0 flex-col gap-2 font-sans\", className)} {...props} />\n}\n\nfunction FieldLabel({ className, children, required, ...props }: FieldPrimitive.Label.Props & { required?: boolean }) {\n  return (\n    <FieldPrimitive.Label\n      data-slot=\"field-label\"\n      className={cn(\"text-sm leading-5 font-medium text-(--color-text-secondary) data-disabled:text-(--color-text-muted)\", className)}\n      {...props}\n    >\n      {children}\n      {required && <span className=\"text-(--color-text-negative)\" aria-hidden> *</span>}\n    </FieldPrimitive.Label>\n  )\n}\n\nfunction FieldDescription({ className, ...props }: FieldPrimitive.Description.Props) {\n  return <FieldPrimitive.Description data-slot=\"field-description\" className={cn(\"m-0 text-sm leading-5 text-(--color-text-tertiary)\", className)} {...props} />\n}\n\n/** Shown when the control is invalid. Pass `match={true}` to show it from your own state. */\nfunction FieldError({ className, ...props }: FieldPrimitive.Error.Props) {\n  return <FieldPrimitive.Error data-slot=\"field-error\" className={cn(\"m-0 text-sm leading-5 text-(--color-text-negative)\", className)} {...props} />\n}\n\nexport { Field, FieldLabel, FieldDescription, FieldError }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

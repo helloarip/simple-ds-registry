@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "title": "Tooltip",
+  "description": "A short dark label for icon buttons and truncated text. Built on Base UI Tooltip.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/tooltip.tsx",
+      "content": "\"use client\"\n\nimport { Tooltip as TooltipPrimitive } from \"@base-ui/react/tooltip\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** Wrap the app (or a toolbar) once so neighbouring tooltips open instantly after the first. */\nfunction TooltipProvider({ delay = 400, ...props }: TooltipPrimitive.Provider.Props) {\n  return <TooltipPrimitive.Provider delay={delay} {...props} />\n}\n\nconst Tooltip = TooltipPrimitive.Root\nconst TooltipTrigger = TooltipPrimitive.Trigger\n\n/** A dark pill label, 12px Medium, 4px from the trigger. Fades and scales from 0.96 toward the trigger. */\nfunction TooltipContent({\n  className,\n  side = \"top\",\n  sideOffset = 4,\n  children,\n  ...props\n}: TooltipPrimitive.Popup.Props & { side?: TooltipPrimitive.Positioner.Props[\"side\"]; sideOffset?: number }) {\n  return (\n    <TooltipPrimitive.Portal>\n      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} className=\"z-50\">\n        <TooltipPrimitive.Popup\n          data-slot=\"tooltip-content\"\n          className={cn(\n            \"max-w-60 origin-(--transform-origin) rounded-full bg-(--color-text-primary) px-2 py-0.5 font-sans text-xs leading-4 font-medium text-(--color-bg-default) shadow-(--shadow-300)\",\n            \"transition-[opacity,scale] duration-(--duration-instant) ease-(--ease-standard)\",\n            \"data-starting-style:scale-96 data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none\",\n            className\n          )}\n          {...props}\n        >\n          {children}\n        </TooltipPrimitive.Popup>\n      </TooltipPrimitive.Positioner>\n    </TooltipPrimitive.Portal>\n  )\n}\n\nexport { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

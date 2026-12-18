@@ -1,0 +1,499 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "simple-ds",
+  "homepage": "https://claude.ai/artifact/EVehacJJ2HRQL1ysQc1tvu",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "Simple DS theme",
+      "description": "Simple DS tokens: Antigravity IDE greys, the blue accent, radii, shadows, motion and the Geist fonts. Light on :root, dark on .dark and [data-theme=\"dark\"].",
+      "cssVars": {
+        "theme": {
+          "font-sans": "\"Geist\", system-ui, -apple-system, sans-serif",
+          "font-mono": "\"Geist Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
+        }
+      },
+      "css": {
+        ":root": {
+          "--neutral-25": "#fafafa",
+          "--neutral-50": "#f8f8f8",
+          "--neutral-100": "#e5e5e5",
+          "--neutral-200": "#d2d2d2",
+          "--neutral-300": "#a8a8a8",
+          "--neutral-400": "#6e6e6e",
+          "--neutral-500": "#616161",
+          "--neutral-600": "#3b3b3b",
+          "--neutral-700": "#313131",
+          "--neutral-800": "#2b2b2b",
+          "--neutral-900": "#1f1f1f",
+          "--neutral-950": "#181818",
+          "--green-25": "#f3fef3",
+          "--green-50": "#e9fbe9",
+          "--green-100": "#d4f6d4",
+          "--green-200": "#b6ebb7",
+          "--green-300": "#8dda90",
+          "--green-400": "#60bd67",
+          "--green-500": "#3f9d49",
+          "--green-600": "#2a8335",
+          "--green-700": "#1a6a25",
+          "--green-800": "#0e4d18",
+          "--green-900": "#072f0c",
+          "--green-950": "#021a04",
+          "--teal-25": "#eefffd",
+          "--teal-50": "#dffcf9",
+          "--teal-100": "#bff8f4",
+          "--teal-200": "#92eee8",
+          "--teal-300": "#3fded6",
+          "--teal-400": "#00c0b8",
+          "--teal-500": "#009d97",
+          "--teal-600": "#00837d",
+          "--teal-700": "#006965",
+          "--teal-800": "#004d49",
+          "--teal-900": "#00302e",
+          "--teal-950": "#001b19",
+          "--red-25": "#fef9f8",
+          "--red-50": "#fff2f1",
+          "--red-100": "#ffe4e2",
+          "--red-200": "#fecdca",
+          "--red-300": "#ffaaa6",
+          "--red-400": "#ff716f",
+          "--red-500": "#e64249",
+          "--red-600": "#c52a35",
+          "--red-700": "#a21926",
+          "--red-800": "#790c19",
+          "--red-900": "#4c060d",
+          "--red-950": "#2c0205",
+          "--amber-25": "#fff9f2",
+          "--amber-50": "#fff3e5",
+          "--amber-100": "#fee7cb",
+          "--amber-200": "#fed29c",
+          "--amber-300": "#fab556",
+          "--amber-400": "#de920b",
+          "--amber-500": "#b67702",
+          "--amber-600": "#976204",
+          "--amber-700": "#794e01",
+          "--amber-800": "#593802",
+          "--amber-900": "#372100",
+          "--amber-950": "#1f1000",
+          "--blue-25": "#f8fafe",
+          "--blue-50": "#f0f5ff",
+          "--blue-100": "#e1ecff",
+          "--blue-200": "#c9dbfe",
+          "--blue-300": "#a6c4ff",
+          "--blue-400": "#6b9dfb",
+          "--blue-500": "#3279f9",
+          "--blue-600": "#245db2",
+          "--blue-700": "#1a4fb5",
+          "--blue-800": "#193a81",
+          "--blue-900": "#0d2352",
+          "--blue-950": "#05122f",
+          "--violet-25": "#faf9fe",
+          "--violet-50": "#f5f4fe",
+          "--violet-100": "#ebe8fe",
+          "--violet-200": "#dad5fe",
+          "--violet-300": "#c3bafe",
+          "--violet-400": "#a691fe",
+          "--violet-500": "#8a68f3",
+          "--violet-600": "#7351d2",
+          "--violet-700": "#5c3dad",
+          "--violet-800": "#432a82",
+          "--violet-900": "#281952",
+          "--violet-950": "#150b30",
+          "--pink-25": "#fef8f9",
+          "--pink-50": "#fef1f4",
+          "--pink-100": "#fee3e8",
+          "--pink-200": "#ffcbd5",
+          "--pink-300": "#fea7ba",
+          "--pink-400": "#f97096",
+          "--pink-500": "#d65078",
+          "--pink-600": "#b73b61",
+          "--pink-700": "#952a4d",
+          "--pink-800": "#6f1b37",
+          "--pink-900": "#460f21",
+          "--pink-950": "#280510",
+          "--white": "#ffffff",
+          "--black": "#000000",
+          "--radius-sm": "4px",
+          "--radius-md": "8px",
+          "--radius-lg": "12px",
+          "--radius-xl": "16px",
+          "--radius-2xl": "20px",
+          "--radius-3xl": "24px",
+          "--radius-full": "999px",
+          "--duration-instant": "120ms",
+          "--duration-fast": "160ms",
+          "--duration-moderate": "240ms",
+          "--duration-slow": "320ms",
+          "--duration-slower": "520ms",
+          "--duration-stagger": "200ms",
+          "--duration-hold": "800ms",
+          "--duration-spin": "800ms",
+          "--duration-blink": "1000ms",
+          "--duration-pulse": "1400ms",
+          "--duration-ambient": "1600ms",
+          "--ease-standard": "ease-out",
+          "--ease-spring": "cubic-bezier(0.32, 0.72, 0, 1)",
+          "--ease-overshoot": "cubic-bezier(0.34, 1.4, 0.64, 1)",
+          "--ease-in-out": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "--ease-linear": "linear",
+          "--font-sans": "\"Geist\", system-ui, -apple-system, sans-serif",
+          "--font-mono": "\"Geist Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+          "--radius-control": "var(--radius-full)",
+          "--radius-control-inner": "var(--radius-2xl)",
+          "--radius-container": "var(--radius-xl)",
+          "--radius-nested": "var(--radius-lg)",
+          "--color-bg-muted": "#f8f8f8",
+          "--color-bg-default": "#ffffff",
+          "--color-bg-subtle": "#fafafa",
+          "--color-bg-hover": "#e5e5e5",
+          "--color-text-primary": "#181818",
+          "--color-text-secondary": "#3b3b3b",
+          "--color-text-tertiary": "#6e6e6e",
+          "--color-text-muted": "#6e6e6e",
+          "--color-text-inverse": "#ffffff",
+          "--color-border-default": "#e5e5e5",
+          "--color-border-subtle": "#f8f8f8",
+          "--color-border-strong": "#d2d2d2",
+          "--color-border-focus": "#616161",
+          "--color-border-positive-strong": "#2a8335",
+          "--color-border-warning-strong": "#b67702",
+          "--color-border-negative-strong": "#e64249",
+          "--color-bg-brand": "#245db2",
+          "--color-bg-brand-edge": "#3279f9",
+          "--color-bg-positive-subtle": "#d4f6d4",
+          "--color-border-positive": "#b6ebb7",
+          "--color-text-positive": "#1a6a25",
+          "--color-bg-warning-subtle": "#fed29c",
+          "--color-border-warning": "#fab556",
+          "--color-text-warning": "#794e01",
+          "--color-bg-negative-subtle": "#ffe4e2",
+          "--color-border-negative": "#ffaaa6",
+          "--color-text-negative": "#a21926",
+          "--color-bg-neutral-subtle": "#e5e5e5",
+          "--color-border-neutral": "#d2d2d2",
+          "--color-text-neutral": "#3b3b3b",
+          "--color-bg-info-subtle": "#e1ecff",
+          "--color-border-info": "#a6c4ff",
+          "--color-text-info": "#1a4fb5",
+          "--color-bg-highlight-subtle": "#ebe8fe",
+          "--color-border-highlight": "#c3bafe",
+          "--color-text-highlight": "#7351d2",
+          "--color-bg-aura-pink": "#fee3e8",
+          "--color-bg-aura-lavender": "#ebe8fe",
+          "--color-bg-aura-blue": "#e1ecff",
+          "--shadow-100": "0px 1px 2px 0px rgba(10,10,10,0.04), 0px 2px 6px -2px rgba(10,10,10,0.05)",
+          "--shadow-200": "0px 1px 2px 0px rgba(10,10,10,0.05), 0px 4px 10px -4px rgba(10,10,10,0.08)",
+          "--shadow-300": "0px 0px 0px 1px rgba(10,10,10,0.04), 0px 8px 20px -6px rgba(10,10,10,0.12)",
+          "--shadow-400": "0px 0px 0px 1px rgba(10,10,10,0.04), 0px 16px 32px -8px rgba(10,10,10,0.14)",
+          "--shadow-500": "0px 0px 0px 1px rgba(10,10,10,0.04), 0px 20px 40px -12px rgba(10,10,10,0.18)",
+          "--shadow-600": "0px 24px 48px -12px rgba(10,10,10,0.28)",
+          "--shadow-button-primary": "inset 0px 1px 0px 0px rgba(255,255,255,0.14), 0px 1px 2px 0px rgba(10,10,10,0.24), 0px 6px 14px -4px rgba(10,10,10,0.32)",
+          "--shadow-button-secondary": "0px 1px 2px 0px rgba(10,10,10,0.06), 0px 3px 8px -3px rgba(10,10,10,0.08)"
+        },
+        ".dark, [data-theme=\"dark\"]": {
+          "--color-bg-muted": "#181818",
+          "--color-bg-default": "#1f1f1f",
+          "--color-bg-subtle": "#2b2b2b",
+          "--color-bg-hover": "#313131",
+          "--color-text-primary": "#fafafa",
+          "--color-text-secondary": "#d2d2d2",
+          "--color-text-tertiary": "#a8a8a8",
+          "--color-text-muted": "#6e6e6e",
+          "--color-text-inverse": "#ffffff",
+          "--color-border-default": "#313131",
+          "--color-border-subtle": "#2b2b2b",
+          "--color-border-strong": "#3b3b3b",
+          "--color-border-focus": "#a8a8a8",
+          "--color-border-positive-strong": "#2a8335",
+          "--color-border-warning-strong": "#fab556",
+          "--color-border-negative-strong": "#e64249",
+          "--color-bg-brand": "#245db2",
+          "--color-bg-brand-edge": "#3279f9",
+          "--color-bg-positive-subtle": "#072f0c",
+          "--color-border-positive": "#0e4d18",
+          "--color-text-positive": "#8dda90",
+          "--color-bg-warning-subtle": "#372100",
+          "--color-border-warning": "#794e01",
+          "--color-text-warning": "#fab556",
+          "--color-bg-negative-subtle": "#2c0205",
+          "--color-border-negative": "#790c19",
+          "--color-text-negative": "#ffaaa6",
+          "--color-bg-neutral-subtle": "#313131",
+          "--color-border-neutral": "#3b3b3b",
+          "--color-text-neutral": "#d2d2d2",
+          "--color-bg-info-subtle": "#05122f",
+          "--color-border-info": "#193a81",
+          "--color-text-info": "#a6c4ff",
+          "--color-bg-highlight-subtle": "#150b30",
+          "--color-border-highlight": "#432a82",
+          "--color-text-highlight": "#a691fe",
+          "--color-bg-aura-pink": "#280510",
+          "--color-bg-aura-lavender": "#150b30",
+          "--color-bg-aura-blue": "#05122f",
+          "--shadow-100": "0px 1px 2px 0px rgba(0,0,0,0.12), 0px 2px 6px -2px rgba(0,0,0,0.15)",
+          "--shadow-200": "0px 1px 2px 0px rgba(0,0,0,0.15), 0px 4px 10px -4px rgba(0,0,0,0.24)",
+          "--shadow-300": "0px 0px 0px 1px rgba(0,0,0,0.12), 0px 8px 20px -6px rgba(0,0,0,0.36)",
+          "--shadow-400": "0px 0px 0px 1px rgba(0,0,0,0.12), 0px 16px 32px -8px rgba(0,0,0,0.42)",
+          "--shadow-500": "0px 0px 0px 1px rgba(0,0,0,0.12), 0px 20px 40px -12px rgba(0,0,0,0.54)",
+          "--shadow-600": "0px 24px 48px -12px rgba(0,0,0,0.6)",
+          "--shadow-button-primary": "inset 0px 1px 0px 0px rgba(255,255,255,0.14), 0px 1px 2px 0px rgba(0,0,0,0.6), 0px 6px 14px -4px rgba(0,0,0,0.6)",
+          "--shadow-button-secondary": "0px 1px 2px 0px rgba(0,0,0,0.18), 0px 3px 8px -3px rgba(0,0,0,0.24)"
+        },
+        "[data-shape=\"square\"]": {
+          "--radius-control": "var(--radius-md)",
+          "--radius-control-inner": "var(--radius-sm)",
+          "--radius-container": "var(--radius-md)",
+          "--radius-nested": "var(--radius-sm)"
+        }
+      }
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "cn helper",
+      "description": "Merges Tailwind classes (clsx + tailwind-merge).",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A pill-shaped button: primary, secondary, ghost or link, in 32 or 40px, with an optional spinner. Built on the Base UI Button primitive.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon Button",
+      "description": "A square, icon-only button that needs an accessible label. Built on the Base UI Button primitive.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/button.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/icon-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A 1.25px ring that turns once every 800ms.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Label, description and error for any form control. Built on Base UI Field.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A single-line text input, 32, 40 or 48px, with an optional leading icon. Built on Base UI Input.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A multi-line text input that grows from 72px and can be resized vertically.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A 16px checkbox with a 12px Tabler check. Built on Base UI Checkbox.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Round 20px radios with an 8px dot, in a column or a row. Built on Base UI Radio Group.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A 36×20 (or 28×16) on/off switch. Built on Base UI Switch.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A field that opens a list to pick one value. Built on Base UI Select.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Segmented or underline tabs with a sliding indicator. Built on Base UI Tabs.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short dark label for icon buttons and truncated text. Built on Base UI Tooltip.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "title": "Icon Button",
+  "description": "A square, icon-only button that needs an accessible label. Built on the Base UI Button primitive.",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/button.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/spinner.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/icon-button.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Button as ButtonPrimitive } from \"@base-ui/react/button\"\nimport { type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\nimport { buttonVariants } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\ntype IconButtonProps = Omit<ButtonPrimitive.Props, \"children\"> &\n  Omit<VariantProps<typeof buttonVariants>, \"variant\"> & {\n    variant?: \"primary\" | \"secondary\" | \"ghost\"\n    /** Required: the accessible name, also used as the tooltip text where you add one. */\n    label: string\n    icon: React.ReactNode\n    loading?: boolean\n  }\n\n/** A square, icon-only button. 32px (16px icon) or 40px (20px icon). */\nfunction IconButton({ className, variant = \"secondary\", size = \"md\", label, icon, loading = false, ...props }: IconButtonProps) {\n  return (\n    <ButtonPrimitive\n      data-slot=\"icon-button\"\n      aria-label={label}\n      aria-busy={loading || undefined}\n      className={cn(\n        buttonVariants({ variant, size }),\n        \"px-0!\",\n        size === \"sm\" ? \"w-8\" : \"w-10\",\n        variant !== \"primary\" && \"not-data-disabled:text-(--color-text-primary)\",\n        className\n      )}\n      {...props}\n    >\n      {loading ? <Spinner size={size === \"sm\" ? 16 : 20} label=\"\" aria-hidden /> : icon}\n    </ButtonPrimitive>\n  )\n}\n\nexport { IconButton }\nexport type { IconButtonProps }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

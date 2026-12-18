@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "title": "Textarea",
+  "description": "A multi-line text input that grows from 72px and can be resized vertically.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/textarea.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Field as FieldPrimitive } from \"@base-ui/react/field\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** A multi-line input, 72px minimum, resizable vertically. Inside a Field it gets the label and error wiring. */\nfunction Textarea({ className, ...props }: React.ComponentProps<\"textarea\">) {\n  return (\n    <FieldPrimitive.Control\n      render={<textarea />}\n      data-slot=\"textarea\"\n      className={cn(\n        \"block min-h-18 w-full resize-y rounded-(--radius-container) border border-(--color-border-strong) bg-(--color-bg-default) px-4 py-3\",\n        \"font-sans text-base leading-6 text-(--color-text-primary) outline-none placeholder:text-(--color-text-muted)\",\n        \"transition-[border-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)\",\n        \"focus:border-(--color-border-focus) focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-border-default)_50%,transparent)]\",\n        \"data-invalid:border-(--color-border-negative-strong)\",\n        \"disabled:cursor-not-allowed disabled:border-(--color-border-subtle) disabled:bg-(--color-bg-subtle) disabled:text-(--color-text-muted)\",\n        className\n      )}\n      {...(props as FieldPrimitive.Control.Props)}\n    />\n  )\n}\n\nexport { Textarea }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
