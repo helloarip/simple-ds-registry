@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "title": "Empty State",
+  "description": "An icon circle, title, description and actions for a list with nothing in it yet.",
+  "dependencies": [
+    "@tabler/icons-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/empty-state.tsx",
+      "content": "import * as React from \"react\"\nimport { IconInbox } from \"@tabler/icons-react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype EmptyStateProps = Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  /** A 24px icon; default an inbox tray. null hides it. */\n  icon?: React.ReactNode | null\n  /** Colour of the icon circle. */\n  tone?: \"neutral\" | \"positive\" | \"negative\"\n  title: React.ReactNode\n  description?: React.ReactNode\n  /** Buttons, 8px apart. */\n  actions?: React.ReactNode\n  /** sm for cards and panels, md (default) for pages. */\n  size?: \"sm\" | \"md\"\n}\n\nconst tones = {\n  neutral: \"bg-(--color-bg-subtle) text-(--color-text-tertiary)\",\n  positive: \"bg-(--color-bg-positive-subtle) text-(--color-text-positive)\",\n  negative: \"bg-(--color-bg-negative-subtle) text-(--color-text-negative)\",\n}\n\n/** Centred icon circle, title, description and actions for a list or page with nothing in it yet. */\nfunction EmptyState({ className, icon, tone = \"neutral\", title, description, actions, size = \"md\", ...props }: EmptyStateProps) {\n  const px = size === \"sm\" ? 20 : 24\n  const mark = icon === undefined ? <IconInbox width={px} height={px} stroke={(1.25 * 24) / px} /> : icon\n  return (\n    <div\n      data-slot=\"empty-state\"\n      className={cn(\"mx-auto flex max-w-[360px] flex-col items-center text-center font-sans\", size === \"sm\" ? \"gap-3 px-3 py-4\" : \"gap-4 px-4 py-6\", className)}\n      {...props}\n    >\n      {mark && (\n        <span aria-hidden className={cn(\"inline-flex items-center justify-center rounded-full\", size === \"sm\" ? \"size-10\" : \"size-12\", tones[tone])}>\n          {mark}\n        </span>\n      )}\n      <div className=\"flex flex-col gap-1\">\n        <p className={cn(\"m-0 font-medium text-(--color-text-primary)\", size === \"sm\" ? \"text-sm leading-5\" : \"text-base leading-6\")}>{title}</p>\n        {description && <p className=\"m-0 text-sm leading-5 text-(--color-text-tertiary)\">{description}</p>}\n      </div>\n      {actions && <div className=\"flex flex-wrap justify-center gap-2\">{actions}</div>}\n    </div>\n  )\n}\n\nexport { EmptyState }\nexport type { EmptyStateProps }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

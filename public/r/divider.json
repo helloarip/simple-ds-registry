@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "divider",
+  "title": "Divider",
+  "description": "A 1px line, horizontal or vertical, with an optional centred label. Built on Base UI Separator.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/divider.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Separator } from \"@base-ui/react/separator\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype DividerProps = Omit<Separator.Props, \"orientation\"> & {\n  orientation?: \"horizontal\" | \"vertical\"\n  /** Text in the middle of a horizontal divider, such as \"or\". */\n  label?: React.ReactNode\n  /** Space on both sides, in px. Default 0. */\n  spacing?: number\n}\n\n/** A 1px border-subtle line, with an optional centred 12px label. */\nfunction Divider({ className, orientation = \"horizontal\", label, spacing = 0, style, ...props }: DividerProps) {\n  const space = spacing ? (orientation === \"vertical\" ? { marginInline: spacing } : { marginBlock: spacing }) : undefined\n  if (label && orientation === \"horizontal\") {\n    return (\n      <div\n        data-slot=\"divider\"\n        role=\"separator\"\n        className={cn(\n          \"flex w-full items-center gap-3 font-sans text-xs leading-4 text-(--color-text-tertiary)\",\n          \"before:h-px before:flex-1 before:bg-(--color-border-subtle) after:h-px after:flex-1 after:bg-(--color-border-subtle)\",\n          className\n        )}\n        style={{ ...space, ...(style as React.CSSProperties) }}\n      >\n        {label}\n      </div>\n    )\n  }\n  return (\n    <Separator\n      data-slot=\"divider\"\n      orientation={orientation}\n      className={cn(\n        \"shrink-0 bg-(--color-border-subtle)\",\n        orientation === \"vertical\" ? \"min-h-4 w-px self-stretch\" : \"h-px w-full\",\n        className\n      )}\n      style={{ ...space, ...(style as React.CSSProperties) }}\n      {...props}\n    />\n  )\n}\n\nexport { Divider }\nexport type { DividerProps }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

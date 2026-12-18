@@ -240,6 +240,19 @@
       "--radius-control-inner": "var(--radius-sm)",
       "--radius-container": "var(--radius-md)",
       "--radius-nested": "var(--radius-sm)"
+    },
+    "@keyframes sds-shimmer": {
+      "to": {
+        "transform": "translateX(100%)"
+      }
+    },
+    "@keyframes sds-progress-slide": {
+      "from": {
+        "left": "-40%"
+      },
+      "to": {
+        "left": "100%"
+      }
     }
   },
   "type": "registry:theme"

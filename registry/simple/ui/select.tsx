@@ -45,10 +45,10 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 }
 
 /** The list. Opens below the trigger, at least as wide as it, 280px tall at most. */
-function SelectContent({ className, children, sideOffset = 6, ...props }: SelectPrimitive.Popup.Props & { sideOffset?: number }) {
+function SelectContent({ className, children, sideOffset = 6, align = "start", ...props }: SelectPrimitive.Popup.Props & { sideOffset?: number; align?: SelectPrimitive.Positioner.Props["align"] }) {
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Positioner sideOffset={sideOffset} alignItemWithTrigger={false} className="z-50 outline-none">
+      <SelectPrimitive.Positioner sideOffset={sideOffset} align={align} alignItemWithTrigger={false} className="z-50 outline-none">
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(

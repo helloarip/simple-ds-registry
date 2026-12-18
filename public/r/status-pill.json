@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-pill",
+  "title": "Status Pill",
+  "description": "A 24px status label: icon plus word in the tone colours, or plain.",
+  "dependencies": [
+    "@tabler/icons-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/status-pill.tsx",
+      "content": "import * as React from \"react\"\nimport { IconAlertCircle, IconCircleCheck, IconCircleDashed, IconCircleX, IconInfoCircle, IconSparkles } from \"@tabler/icons-react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Status = \"success\" | \"warning\" | \"alert\" | \"neutral\" | \"info\" | \"highlight\" | \"completed\" | \"pending\"\n\nconst alias: Record<string, string> = { success: \"completed\", warning: \"pending\", error: \"alert\", danger: \"alert\" }\nconst labels: Record<string, string> = { completed: \"Completed\", pending: \"Pending\", alert: \"Failed\", neutral: \"Draft\", info: \"Info\", highlight: \"New\" }\nconst icons: Record<string, typeof IconCircleCheck> = {\n  completed: IconCircleCheck, pending: IconAlertCircle, alert: IconCircleX, neutral: IconCircleDashed, info: IconInfoCircle, highlight: IconSparkles,\n}\nconst pill: Record<string, string> = {\n  completed: \"bg-(--color-bg-positive-subtle) text-(--color-text-positive) shadow-[inset_0_-1px_2px_0_var(--color-border-positive),inset_0_1px_2px_0_var(--color-border-positive)]\",\n  pending: \"bg-(--color-bg-warning-subtle) text-(--color-text-warning) shadow-[inset_0_-1px_2px_0_var(--color-border-warning),inset_0_1px_2px_0_var(--color-border-warning)]\",\n  alert: \"bg-(--color-bg-negative-subtle) text-(--color-text-negative) shadow-[inset_0_-1px_2px_0_var(--color-border-negative),inset_0_1px_2px_0_var(--color-border-negative)]\",\n  neutral: \"bg-(--color-bg-neutral-subtle) text-(--color-text-neutral) shadow-[inset_0_-1px_2px_0_var(--color-border-neutral),inset_0_1px_2px_0_var(--color-border-neutral)]\",\n  info: \"bg-(--color-bg-info-subtle) text-(--color-text-info) shadow-[inset_0_-1px_2px_0_var(--color-border-info),inset_0_1px_2px_0_var(--color-border-info)]\",\n  highlight: \"bg-(--color-bg-highlight-subtle) text-(--color-text-highlight) shadow-[inset_0_-1px_2px_0_var(--color-border-highlight),inset_0_1px_2px_0_var(--color-border-highlight)]\",\n}\nconst plainIcon: Record<string, string> = {\n  completed: \"[&>svg]:text-(--color-text-positive)\", pending: \"[&>svg]:text-(--color-text-warning)\", alert: \"[&>svg]:text-(--color-text-negative)\",\n  neutral: \"[&>svg]:text-(--color-text-neutral)\", info: \"[&>svg]:text-(--color-text-info)\", highlight: \"[&>svg]:text-(--color-text-highlight)\",\n}\n\ntype StatusPillProps = Omit<React.ComponentProps<\"span\">, \"children\"> & {\n  status?: Status\n  /** Overrides the default label. */\n  children?: React.ReactNode\n  /** Replaces the 14px status icon; false hides it. */\n  icon?: React.ReactNode | false\n  /** pill = filled (default); plain = coloured icon and a dark 14px label. */\n  appearance?: \"pill\" | \"plain\"\n}\n\n/** A 24px status label: icon plus word, in the tone's subtle fill with a soft inner edge. */\nfunction StatusPill({ className, status = \"success\", children, icon, appearance = \"pill\", ...props }: StatusPillProps) {\n  const s = alias[status] || status\n  const Icon = icons[s] || IconCircleCheck\n  const mark = icon === false ? null : icon || <Icon className=\"size-3.5 shrink-0\" stroke={(1.25 * 24) / 14} aria-hidden />\n  return (\n    <span\n      data-slot=\"status-pill\"\n      className={cn(\n        \"box-border inline-flex items-center gap-1 font-sans font-medium whitespace-nowrap\",\n        appearance === \"pill\"\n          ? cn(\"h-6 rounded-(--radius-control) pr-2.5 text-xs leading-4\", mark ? \"pl-1.5\" : \"pl-2.5\", pill[s])\n          : cn(\"text-sm leading-5 text-(--color-text-primary)\", plainIcon[s]),\n        className\n      )}\n      {...props}\n    >\n      {mark}\n      <span>{children ?? labels[s]}</span>\n    </span>\n  )\n}\n\nexport { StatusPill }\nexport type { StatusPillProps }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumbs",
+  "title": "Breadcrumbs",
+  "description": "Where the page sits, with a collapsed middle for long paths.",
+  "dependencies": [
+    "@tabler/icons-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/breadcrumbs.tsx",
+      "content": "import * as React from \"react\"\nimport { IconChevronRight } from \"@tabler/icons-react\"\n\n\ntype BreadcrumbItem = { label: React.ReactNode; href?: string; onClick?: React.MouseEventHandler }\n\ntype BreadcrumbsProps = React.ComponentProps<\"nav\"> & {\n  /** The last item is the current page. */\n  items: BreadcrumbItem[]\n  /** Collapse the middle into \"…\" beyond this many. */\n  maxItems?: number\n}\n\nconst linkClass =\n  \"cursor-pointer rounded-sm border-0 bg-transparent p-0 font-inherit text-(--color-text-tertiary) no-underline outline-none transition-[color] duration-(--duration-fast) ease-(--ease-standard) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)\"\n\n/** Where the page sits: 14px Medium links with chevrons; the current page in text-primary. */\nfunction Breadcrumbs({ className, items, maxItems, ...props }: BreadcrumbsProps) {\n  let shown: ({ item: BreadcrumbItem; index: number } | \"gap\")[] = items.map((item, index) => ({ item, index }))\n  if (maxItems && items.length > maxItems) shown = [shown[0], \"gap\", ...shown.slice(items.length - (maxItems - 1))]\n  return (\n    <nav data-slot=\"breadcrumbs\" aria-label=\"Breadcrumb\" className={className} {...props}>\n      <ol className=\"m-0 flex list-none flex-wrap items-center gap-2 p-0\">\n        {shown.map((s, k) => {\n          const sep = k > 0 && (\n            <span aria-hidden className=\"inline-flex text-(--color-text-muted)\">\n              <IconChevronRight className=\"size-3.5\" stroke={(1.25 * 24) / 14} />\n            </span>\n          )\n          if (s === \"gap\")\n            return (\n              <li key=\"gap\" className=\"inline-flex items-center gap-2 font-sans text-sm leading-5 font-medium\">\n                {sep}\n                <span className=\"text-(--color-text-muted)\">…</span>\n              </li>\n            )\n          const last = s.index === items.length - 1\n          return (\n            <li key={s.index} className=\"inline-flex items-center gap-2 font-sans text-sm leading-5 font-medium\">\n              {sep}\n              {last ? (\n                <span aria-current=\"page\" className=\"text-(--color-text-primary)\">{s.item.label}</span>\n              ) : s.item.href ? (\n                <a className={linkClass} href={s.item.href} onClick={s.item.onClick}>{s.item.label}</a>\n              ) : (\n                <button type=\"button\" className={linkClass} onClick={s.item.onClick}>{s.item.label}</button>\n              )}\n            </li>\n          )\n        })}\n      </ol>\n    </nav>\n  )\n}\n\nexport { Breadcrumbs }\nexport type { BreadcrumbsProps, BreadcrumbItem }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

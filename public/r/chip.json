@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip",
+  "title": "Chip",
+  "description": "A filter chip that toggles with a check, or a value chip with a remove button. Built on Base UI Toggle.",
+  "dependencies": [
+    "@base-ui/react",
+    "@tabler/icons-react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/chip.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Toggle } from \"@base-ui/react/toggle\"\nimport { IconCheck, IconX } from \"@tabler/icons-react\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst chipClass = (size: \"sm\" | \"md\") =>\n  cn(\n    \"box-border inline-flex items-center gap-1 rounded-(--radius-control) border border-(--color-border-default) bg-(--color-bg-default) px-3 font-sans text-sm leading-5 font-medium whitespace-nowrap text-(--color-text-secondary) no-underline outline-none\",\n    \"transition-[border-color,background-color,color] duration-(--duration-fast) ease-(--ease-standard) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)\",\n    \"[&_svg]:size-4\",\n    size === \"sm\" ? \"h-7\" : \"h-8\"\n  )\nconst interactive = \"cursor-pointer hover:border-(--color-border-strong) hover:text-(--color-text-primary)\"\nconst disabledClass = \"data-disabled:cursor-not-allowed data-disabled:border-(--color-border-subtle) data-disabled:bg-(--color-bg-subtle) data-disabled:text-(--color-text-muted)\"\n\ntype ChipProps = Omit<Toggle.Props, \"children\"> & {\n  children: React.ReactNode\n  /** A 16px icon before the label. */\n  icon?: React.ReactNode\n  /** sm = 28px, md = 32px (default). */\n  size?: \"sm\" | \"md\"\n  /** Adds an X button; for chips that stand for chosen values. The chip is then not a toggle. */\n  onRemove?: React.MouseEventHandler<HTMLButtonElement>\n}\n\n/** A filter chip (toggle, with a check when pressed) or a value chip with a remove button. */\nfunction Chip({ className, children, icon, size = \"md\", onRemove, disabled, ...props }: ChipProps) {\n  if (onRemove) {\n    return (\n      <span data-slot=\"chip\" data-disabled={disabled || undefined} className={cn(chipClass(size), disabledClass, className)}>\n        {icon && <span className=\"inline-flex text-(--color-text-tertiary)\">{icon}</span>}\n        <span>{children}</span>\n        <button\n          type=\"button\"\n          aria-label={`Remove ${typeof children === \"string\" ? children : \"\"}`.trim()}\n          disabled={disabled}\n          onClick={onRemove}\n          className=\"-mr-1.5 inline-flex size-5 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-(--color-text-tertiary) outline-none hover:bg-(--color-bg-subtle) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-border-focus) disabled:cursor-not-allowed disabled:text-(--color-text-muted) disabled:hover:bg-transparent\"\n        >\n          <IconX className=\"size-3.5!\" stroke={2} />\n        </button>\n      </span>\n    )\n  }\n  return (\n    <Toggle\n      data-slot=\"chip\"\n      disabled={disabled}\n      className={cn(\n        chipClass(size),\n        interactive,\n        \"group/chip data-pressed:border-(--color-border-strong) data-pressed:bg-(--color-bg-hover) data-pressed:text-(--color-text-primary)\",\n        disabledClass,\n        className\n      )}\n      {...props}\n    >\n      <span className=\"hidden text-(--color-bg-brand) group-data-pressed/chip:inline-flex group-data-disabled/chip:text-(--color-text-muted)\">\n        <IconCheck stroke={1.875} />\n      </span>\n      {icon && <span className=\"inline-flex text-(--color-text-tertiary) group-data-pressed/chip:hidden\">{icon}</span>}\n      <span>{children}</span>\n    </Toggle>\n  )\n}\n\nexport { Chip }\nexport type { ChipProps }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

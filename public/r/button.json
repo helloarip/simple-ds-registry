@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "button",
   "title": "Button",
-  "description": "A pill-shaped button: primary, secondary, ghost or link, in 32 or 40px, with an optional spinner. Built on the Base UI Button primitive.",
+  "description": "A pill-shaped button: primary, secondary, ghost or link, in 32 or 40px, with an optional spinner. Built on Base UI Button.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"

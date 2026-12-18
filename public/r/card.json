@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "title": "Card",
+  "description": "A white surface with title, action, footer and an optional note tray.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/card.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype CardProps = Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  title?: React.ReactNode\n  description?: React.ReactNode\n  /** Top-right slot, such as a ghost IconButton. */\n  action?: React.ReactNode\n  /** Bottom row above a hairline. */\n  footer?: React.ReactNode\n  /** sm = 16, md = 24 (default), none = 0 (for tables). */\n  padding?: \"none\" | \"sm\" | \"md\"\n  /** A note under the card; the card then sits on a tray. */\n  note?: React.ReactNode\n  noteAction?: React.ReactNode\n  /** aura = the soft pink-lavender-blue gradient tray. */\n  noteTone?: \"neutral\" | \"aura\"\n}\n\n/** A white surface with a hairline and a soft shadow; optional heading, action, footer and note tray. */\nfunction Card({ className, title, description, action, footer, padding = \"md\", note, noteAction, noteTone = \"neutral\", children, ...props }: CardProps) {\n  const head = title || description || action\n  const card = (\n    <div\n      data-slot=\"card\"\n      className={cn(\n        \"box-border flex min-w-0 flex-col gap-4 rounded-(--radius-container) border border-(--color-border-default) bg-(--color-bg-default) font-sans text-(--color-text-primary) shadow-(--shadow-100)\",\n        padding === \"sm\" && \"p-4\",\n        padding === \"md\" && \"p-6\",\n        padding === \"none\" && \"overflow-hidden p-0\",\n        note && \"border-transparent shadow-[0_0_0_1px_rgba(10,10,10,0.04),0_2px_8px_-2px_rgba(10,10,10,0.08)]\",\n        !note && className\n      )}\n      {...(note ? {} : props)}\n    >\n      {head && (\n        <div className={cn(\"flex items-start gap-3\", padding === \"none\" && \"px-6 pt-6\")}>\n          <div className=\"flex min-w-0 flex-1 flex-col gap-1\">\n            {title && <h3 className=\"m-0 text-lg leading-[26px] font-medium text-(--color-text-primary)\">{title}</h3>}\n            {description && <p className=\"m-0 text-sm leading-5 text-(--color-text-tertiary)\">{description}</p>}\n          </div>\n          {action && <div className=\"inline-flex shrink-0 gap-2\">{action}</div>}\n        </div>\n      )}\n      {children !== undefined && <div className=\"min-w-0 text-base leading-6 text-(--color-text-secondary)\">{children}</div>}\n      {footer && <div className=\"flex items-center gap-2 border-t border-(--color-border-default) pt-4\">{footer}</div>}\n    </div>\n  )\n  if (!note) return card\n  return (\n    <div\n      className={cn(\n        \"flex flex-col rounded-[calc(var(--radius-container)+2px)] border px-0.5 pt-0.5 font-sans\",\n        noteTone === \"aura\"\n          ? \"border-[color-mix(in_srgb,var(--color-bg-default)_60%,transparent)] bg-linear-[100deg] from-(--color-bg-aura-pink) via-(--color-bg-aura-lavender) via-55% to-(--color-bg-aura-blue)\"\n          : \"border-(--color-border-default) bg-(--color-bg-subtle)\",\n        className\n      )}\n      {...props}\n    >\n      {card}\n      <div className=\"flex min-h-12 items-center justify-between gap-3 pr-3 pl-4 text-sm leading-5 text-(--color-text-tertiary)\">\n        <span>{note}</span>\n        {noteAction && <span className=\"inline-flex\">{noteAction}</span>}\n      </div>\n    </div>\n  )\n}\n\nexport { Card }\nexport type { CardProps }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

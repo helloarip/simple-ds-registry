@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "title": "Drawer",
+  "description": "A panel that slides in from the right, left or bottom. Built on Base UI Dialog.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+    "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/modal.json"
+  ],
+  "files": [
+    {
+      "path": "registry/simple/ui/drawer.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Dialog as DialogPrimitive } from \"@base-ui/react/dialog\"\n\nimport { cn } from \"@/lib/utils\"\nimport { ModalBody, backdropClass } from \"@/components/ui/modal\"\n\nconst Drawer = DialogPrimitive.Root\nconst DrawerTrigger = DialogPrimitive.Trigger\nconst DrawerClose = DialogPrimitive.Close\n\nconst sizes = { sm: \"w-[320px]\", md: \"w-[400px]\", lg: \"w-[560px]\" }\nconst sides = {\n  right: \"inset-y-0 right-0 h-full rounded-l-(--radius-container) data-starting-style:translate-x-full data-ending-style:translate-x-full\",\n  left: \"inset-y-0 left-0 h-full rounded-r-(--radius-container) data-starting-style:-translate-x-full data-ending-style:-translate-x-full\",\n  bottom: \"inset-x-0 bottom-0 max-h-[85vh] w-full! rounded-t-(--radius-container) data-starting-style:translate-y-full data-ending-style:translate-y-full\",\n}\n\ntype DrawerContentProps = Omit<DialogPrimitive.Popup.Props, \"title\"> & {\n  side?: keyof typeof sides\n  /** sm 320, md 400 (default), lg 560. Bottom drawers are full width. */\n  size?: keyof typeof sizes\n  title?: React.ReactNode\n  description?: React.ReactNode\n  footer?: React.ReactNode\n  hideClose?: boolean\n}\n\n/** A panel that slides in from an edge, for details or a longer form beside the page. */\nfunction DrawerContent({ className, side = \"right\", size = \"md\", title, description, footer, hideClose = false, children, style, ...props }: DrawerContentProps) {\n  return (\n    <DialogPrimitive.Portal>\n      <DialogPrimitive.Backdrop className={backdropClass} />\n      <DialogPrimitive.Popup\n        data-slot=\"drawer-content\"\n        className={cn(\n          \"fixed z-[70] box-border flex max-w-screen flex-col bg-(--color-bg-default) font-sans shadow-(--shadow-600) outline-none\",\n          \"transition-[translate] duration-(--duration-slow) ease-(--ease-spring) motion-reduce:transition-none\",\n          sizes[size],\n          sides[side],\n          className\n        )}\n        style={style}\n        {...props}\n      >\n        <ModalBody title={title} description={description} footer={footer} hideClose={hideClose} drawer>{children}</ModalBody>\n      </DialogPrimitive.Popup>\n    </DialogPrimitive.Portal>\n  )\n}\n\nexport { Drawer, DrawerTrigger, DrawerContent, DrawerClose }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

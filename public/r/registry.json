@@ -245,6 +245,19 @@
           "--radius-control-inner": "var(--radius-sm)",
           "--radius-container": "var(--radius-md)",
           "--radius-nested": "var(--radius-sm)"
+        },
+        "@keyframes sds-shimmer": {
+          "to": {
+            "transform": "translateX(100%)"
+          }
+        },
+        "@keyframes sds-progress-slide": {
+          "from": {
+            "left": "-40%"
+          },
+          "to": {
+            "left": "100%"
+          }
         }
       }
     },
@@ -265,10 +278,104 @@
       ]
     },
     {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Questions that open one at a time, in line or card style. Built on Base UI Accordion.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Photo, initials or person icon in 24–48px, with a status dot and a group. Built on Base UI Avatar.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A count or dot, alone or pinned to the corner of an icon button or avatar.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "An inline callout in four tones, subtle or tinted, that can be dismissed.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/banner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumbs",
+      "type": "registry:ui",
+      "title": "Breadcrumbs",
+      "description": "Where the page sits, with a collapsed middle for long paths.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/breadcrumbs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A pill-shaped button: primary, secondary, ghost or link, in 32 or 40px, with an optional spinner. Built on the Base UI Button primitive.",
+      "description": "A pill-shaped button: primary, secondary, ghost or link, in 32 or 40px, with an optional spinner. Built on Base UI Button.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -286,32 +393,10 @@
       ]
     },
     {
-      "name": "icon-button",
+      "name": "card",
       "type": "registry:ui",
-      "title": "Icon Button",
-      "description": "A square, icon-only button that needs an accessible label. Built on the Base UI Button primitive.",
-      "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
-      ],
-      "registryDependencies": [
-        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
-        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
-        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/button.json",
-        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/spinner.json"
-      ],
-      "files": [
-        {
-          "path": "registry/simple/ui/icon-button.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "spinner",
-      "type": "registry:ui",
-      "title": "Spinner",
-      "description": "A 1.25px ring that turns once every 800ms.",
+      "title": "Card",
+      "description": "A white surface with title, action, footer and an optional note tray.",
       "dependencies": [],
       "registryDependencies": [
         "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
@@ -319,7 +404,184 @@
       ],
       "files": [
         {
-          "path": "registry/simple/ui/spinner.tsx",
+          "path": "registry/simple/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A 16px checkbox with checked and indeterminate states. Built on Base UI Checkbox.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "A filter chip that toggles with a check, or a value chip with a remove button. Built on Base UI Toggle.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/chip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A colour panel with presets, a saturation area, a hue bar and a hex field.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A text field that filters a list as you type and picks one option. Built on Base UI Combobox.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "A field that opens a calendar for one date or a range. Built on the Popover.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "divider",
+      "type": "registry:ui",
+      "title": "Divider",
+      "description": "A 1px line, horizontal or vertical, with an optional centred label. Built on Base UI Separator.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/divider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A panel that slides in from the right, left or bottom. Built on Base UI Dialog.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/modal.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "editable-text",
+      "type": "registry:ui",
+      "title": "Editable Text",
+      "description": "Text that turns into a field in place: Enter saves, Esc cancels.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/editable-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "An icon circle, title, description and actions for a list with nothing in it yet.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/empty-state.tsx",
           "type": "registry:ui"
         }
       ]
@@ -344,10 +606,71 @@
       ]
     },
     {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "A dashed drop zone with a row per file: size, progress, errors and remove.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/file-upload.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "floating-action-button",
+      "type": "registry:ui",
+      "title": "Floating Action Button",
+      "description": "The one main action, floating in a corner; extends to show its label.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/floating-action-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon Button",
+      "description": "A square, icon-only button that needs an accessible label. Built on Base UI Button.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/button.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/icon-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A single-line text input, 32, 40 or 48px, with an optional leading icon. Built on Base UI Input.",
+      "description": "A single-line text input, 32, 40 or 48px, with an optional leading icon and suffix. Built on Base UI Input.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -363,27 +686,48 @@
       ]
     },
     {
-      "name": "textarea",
+      "name": "link",
       "type": "registry:ui",
-      "title": "Textarea",
-      "description": "A multi-line text input that grows from 72px and can be resized vertically.",
-      "dependencies": [],
+      "title": "Link",
+      "description": "An underlined text link, with an external variant that opens a new tab.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
         "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
       ],
       "files": [
         {
-          "path": "registry/simple/ui/textarea.tsx",
+          "path": "registry/simple/ui/link.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "checkbox",
+      "name": "menu",
       "type": "registry:ui",
-      "title": "Checkbox",
-      "description": "A 16px checkbox with a 12px Tabler check. Built on Base UI Checkbox.",
+      "title": "Menu",
+      "description": "A list of actions from a trigger, with icons, shortcuts and a danger tone. Built on Base UI Menu.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "modal",
+      "type": "registry:ui",
+      "title": "Modal",
+      "description": "A centred dialog with title, description and footer buttons. Built on Base UI Dialog.",
       "dependencies": [
         "@base-ui/react",
         "@tabler/icons-react"
@@ -394,7 +738,64 @@
       ],
       "files": [
         {
-          "path": "registry/simple/ui/checkbox.tsx",
+          "path": "registry/simple/ui/modal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Compact \"Showing 1–10 of 32\" with arrows, or numbered pages.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small floating card anchored to a trigger. Built on Base UI Popover.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress Bar",
+      "description": "A determinate or indeterminate bar with label, value and hint. Built on Base UI Progress.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/progress-bar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -419,12 +820,12 @@
       ]
     },
     {
-      "name": "switch",
+      "name": "rating",
       "type": "registry:ui",
-      "title": "Switch",
-      "description": "A 36×20 (or 28×16) on/off switch. Built on Base UI Switch.",
+      "title": "Rating",
+      "description": "A row of stars to pick a score, or a read-only score with a count.",
       "dependencies": [
-        "@base-ui/react"
+        "@tabler/icons-react"
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
@@ -432,7 +833,28 @@
       ],
       "files": [
         {
-          "path": "registry/simple/ui/switch.tsx",
+          "path": "registry/simple/ui/rating.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "search-bar",
+      "type": "registry:ui",
+      "title": "Search Bar",
+      "description": "A text field set up for search: icon, clear button and an optional shortcut hint.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/search-bar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -458,6 +880,154 @@
       ]
     },
     {
+      "name": "sidebar-item",
+      "type": "registry:ui",
+      "title": "Sidebar Item",
+      "description": "Sidebar rows with icon, label and count, grouped under a section heading.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/sidebar-item.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Grey placeholders with a soft shimmer while content loads.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "One thumb or a range on a 4px track, with label, value and min/max. Built on Base UI Slider.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A 1.25px ring that turns once every 800ms.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "status-pill",
+      "type": "registry:ui",
+      "title": "Status Pill",
+      "description": "A 24px status label: icon plus word in the tone colours, or plain.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/status-pill.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "A number with − and + buttons, prefix and suffix. Built on Base UI Number Field.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A 36×20 (or 28×16) on/off switch. Built on Base UI Switch.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows of data with sortable headers, selection, pinned columns and a footer.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/checkbox.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
@@ -472,6 +1042,65 @@
       "files": [
         {
           "path": "registry/simple/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A multi-line text input that starts at 72px and resizes vertically.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time Picker",
+      "description": "A field that opens a list of times in 12h or 24h format. Built on the Select.",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/select.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/time-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Stacked pill notifications with a global toast() function. Built on Base UI Toast.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/toast.tsx",
           "type": "registry:ui"
         }
       ]

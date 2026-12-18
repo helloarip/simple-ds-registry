@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "checkbox",
   "title": "Checkbox",
-  "description": "A 16px checkbox with a 12px Tabler check. Built on Base UI Checkbox.",
+  "description": "A 16px checkbox with checked and indeterminate states. Built on Base UI Checkbox.",
   "dependencies": [
     "@base-ui/react",
     "@tabler/icons-react"
