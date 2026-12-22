@@ -916,8 +916,4 @@ body{background:var(--color-bg-subtle)}
 }
 /* Figma 377:880: the sidebar is 260px at most; on narrower screens it gives way to the card, down to 200px */
 @media (min-width:961px){.frame{grid-template-columns:clamp(200px,calc(100vw - 1180px),260px) minmax(0,1fr)}}
-/* Figma 377:878: the page content is 1280px at most, centred (80px either side on a 1440 screen) */
-@media (min-width:961px){.frame{max-width:1280px;margin-inline:auto}}
 html,body{background:var(--color-bg-subtle)}
-/* Figma 377:878: the card is a fixed 560px tall; the props panel scrolls inside it when it runs longer */
-@media (min-width:961px){.wb.wb--card{height:560px;min-height:0}}
