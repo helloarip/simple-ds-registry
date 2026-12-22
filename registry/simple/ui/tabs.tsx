@@ -25,7 +25,7 @@ function TabsList({ className, variant = "segmented", size = "sm", block = false
         data-variant={variant}
         className={cn(
           "relative z-0 font-sans",
-          variant === "segmented" ? "inline-flex items-center rounded-(--radius-control) bg-(--color-bg-hover) p-1" : "inline-flex items-center gap-6 border-b border-(--color-border-default)",
+          variant === "segmented" ? "inline-flex items-center rounded-(--radius-control) bg-(--color-bg-muted) p-1" : "inline-flex items-center gap-6 border-b border-(--color-border-default)",
           block && "flex w-full",
           className
         )}
