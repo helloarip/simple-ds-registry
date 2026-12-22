@@ -914,3 +914,5 @@ body{background:var(--color-bg-subtle)}
   .wb--card .wb-props,.wb--card .wb-props-wrap>.wb-props{width:auto;height:auto}
   .ws .ws-info{margin-top:32px;padding:0 8px}
 }
+/* Figma 377:880: the sidebar is 260px at most; on narrower screens it gives way to the card, down to 200px */
+@media (min-width:961px){.frame{grid-template-columns:clamp(200px,calc(100vw - 1180px),260px) minmax(0,1fr)}}
