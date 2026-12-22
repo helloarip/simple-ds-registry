@@ -309,13 +309,17 @@ function plainCode(code) {
   return highlight(code).replace(/<span class="l">([\s\S]*?)<\/span>(?=<span class="l">|$)/g, "$1\n");
 }
 const ToolsCtx = React.createContext(null);
-function TopTools({ children }) {
+function TopTools({ children, afterShape }) {
   const t = React.useContext(ToolsCtx);
   if (!t) return null;
   const sq = t.shape === "square", dark = t.theme === "dark";
-  return /* @__PURE__ */ h("div", { className: "tools" }, /* @__PURE__ */ h(DS.Tooltip, { content: sq ? "Shape: Square" : "Shape: Rounded", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": sq ? "Switch previews to rounded" : "Switch previews to square", "aria-pressed": sq, onClick: () => t.setShape(sq ? "rounded" : "square") }, /* @__PURE__ */ h(Svg, { n: sq ? "square" : "circle" }))), /* @__PURE__ */ h(DS.Tooltip, { content: dark ? "Light theme" : "Dark theme", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": dark ? "Switch to light theme" : "Switch to dark theme", onClick: () => t.setTheme(dark ? "light" : "dark") }, /* @__PURE__ */ h(Svg, { n: dark ? "moon" : "sun" }))), children);
+  return /* @__PURE__ */ h("div", { className: "tools" }, /* @__PURE__ */ h(DS.Tooltip, { content: sq ? "Shape: Square" : "Shape: Rounded", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": sq ? "Switch previews to rounded" : "Switch previews to square", "aria-pressed": sq, onClick: () => t.setShape(sq ? "rounded" : "square") }, /* @__PURE__ */ h(Svg, { n: sq ? "square" : "circle" }))), afterShape, /* @__PURE__ */ h(DS.Tooltip, { content: dark ? "Light theme" : "Dark theme", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": dark ? "Switch to light theme" : "Switch to dark theme", onClick: () => t.setTheme(dark ? "light" : "dark") }, /* @__PURE__ */ h(Svg, { n: dark ? "moon" : "sun" }))), children);
 }
-function Workbench({ p }) {
+function Workbench({ p, SEQ, idx }) {
+  const [view, setView] = useState("preview");
+  useEffect(() => {
+    setView("preview");
+  }, [p.slug]);
   const pl = p.play;
   const ex = p.simple || p.hero;
   const ctrls = pl ? playControls(pl) : [];
@@ -357,26 +361,26 @@ function Workbench({ p }) {
   };
   let full, stage;
   if (pl) {
-    let props = playProps(pl, vals);
-    if (pl.labels) props = { label: pl.labels[vals.icon] || "Action", ...props };
-    if (pl.baseBy) for (const [key, map] of Object.entries(pl.baseBy)) props = { ...props, ...Object.fromEntries(Object.entries(map[vals[key]] || {}).filter(([pk]) => !ctrls.some((c) => c.p === pk && c.t === "switch" && !vals[pk]))) };
-    props = Object.fromEntries(Object.entries(props).filter(([, v]) => v !== void 0 && v !== "$none"));
+    let props2 = playProps(pl, vals);
+    if (pl.labels) props2 = { label: pl.labels[vals.icon] || "Action", ...props2 };
+    if (pl.baseBy) for (const [key, map] of Object.entries(pl.baseBy)) props2 = { ...props2, ...Object.fromEntries(Object.entries(map[vals[key]] || {}).filter(([pk]) => !ctrls.some((c) => c.p === pk && c.t === "switch" && !vals[pk]))) };
+    props2 = Object.fromEntries(Object.entries(props2).filter(([, v]) => v !== void 0 && v !== "$none"));
     const kc = ctrls.find((c) => c.p === "children" && c.t === "switch");
     const label = kc ? vals.children ? kc.on : kc.off : vals.children !== void 0 ? vals.children : pl.children;
-    const tip = pl.tooltip ? props[pl.tooltip] : null;
+    const tip2 = pl.tooltip ? props2[pl.tooltip] : null;
     const E = pl.each;
     const one = E ? `<div style={{ display: 'flex', gap: ${E.gap} }}>
-${E.values.map((v) => "  " + playCode(pl, { [E.p]: v, ...props })).join("\n")}
-</div>` : playCode({ ...pl, children: isEl(label) ? "\n  " + elCode(label) + "\n" : label }, props);
-    const bare = tip ? `<Tooltip content=${JSON.stringify(tip)}>
+${E.values.map((v) => "  " + playCode(pl, { [E.p]: v, ...props2 })).join("\n")}
+</div>` : playCode({ ...pl, children: isEl(label) ? "\n  " + elCode(label) + "\n" : label }, props2);
+    const bare = tip2 ? `<Tooltip content=${JSON.stringify(tip2)}>
 ${one.split("\n").map((l) => "  " + l).join("\n")}
 </Tooltip>` : one;
-    const code = wrapShape(bare, round);
+    const code2 = wrapShape(bare, round);
     const C = DS[pl.c];
-    const liveProps = Object.fromEntries(Object.entries(props).map(([key, v]) => [key, typeof v === "string" && v.startsWith("$var:") ? deepLive((pl.vars || {})[v.slice(5)]) : live(v)]));
+    const liveProps = Object.fromEntries(Object.entries(props2).map(([key, v]) => [key, typeof v === "string" && v.startsWith("$var:") ? deepLive((pl.vars || {})[v.slice(5)]) : live(v)]));
     let kids = isEl(label) || Array.isArray(label) && label.every(isEl) ? live(label) : label;
     if (pl.simulate && Array.isArray(liveProps.defaultFiles)) {
-      liveProps.onChange = (next) => setGone(liveProps.defaultFiles.map((f) => f.name).filter((n) => !next.some((x) => x.name === n)));
+      liveProps.onChange = (next2) => setGone(liveProps.defaultFiles.map((f) => f.name).filter((n) => !next2.some((x) => x.name === n)));
       liveProps.files = liveProps.defaultFiles.filter((f) => !gone.includes(f.name)).map((f) => {
         if (f.status !== "uploading") return f;
         const pr = Math.min(100, (f.progress || 0) + tick * 1.5);
@@ -392,15 +396,15 @@ ${one.split("\n").map((l) => "  " + l).join("\n")}
       }
       if (phase === "gone") liveProps.className = "wb-gone";
     }
-    const decl = Object.entries(pl.vars || {}).filter(([n, v]) => Array.isArray(v) && code.includes("{" + n + "}")).map(([n, v]) => `const ${n} = [
+    const decl = Object.entries(pl.vars || {}).filter(([n, v]) => Array.isArray(v) && code2.includes("{" + n + "}")).map(([n, v]) => `const ${n} = [
 ${v.map((x) => "  " + lit(x)).join(",\n")}
 ];
 
 `).join("");
-    full = `const { ${[.../* @__PURE__ */ new Set([...tip ? ["Tooltip"] : [], pl.c, ...[...code.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]).filter((n) => DS[n] && n !== pl.c)]), ...code.includes("Icons.") ? ["Icons"] : []].join(", ")} } = window.SimpleDS;
+    full = `const { ${[.../* @__PURE__ */ new Set([...tip2 ? ["Tooltip"] : [], pl.c, ...[...code2.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]).filter((n) => DS[n] && n !== pl.c)]), ...code2.includes("Icons.") ? ["Icons"] : []].join(", ")} } = window.SimpleDS;
 
-${decl}${code}`;
-    stage = /* @__PURE__ */ h("div", { className: "in" + (pl.center ? " is-center" : ""), "data-shape": round ? "rounded" : "square", style: pl.width ? { width: pl.width, maxWidth: "100%" } : null }, pl.frame ? /* @__PURE__ */ h("div", { className: "wb-frame" }, /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps }))) : /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, E ? /* @__PURE__ */ h("div", { className: "wb-each", style: { gap: E.gap } }, E.values.map((v) => /* @__PURE__ */ h(C, { key: v, ...liveProps, ...{ [E.p]: v } }))) : tip ? /* @__PURE__ */ h(DS.Tooltip, { content: tip }, /* @__PURE__ */ h(C, { ...liveProps })) : kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps })));
+${decl}${code2}`;
+    stage = /* @__PURE__ */ h("div", { className: "in" + (pl.center ? " is-center" : ""), "data-shape": round ? "rounded" : "square", style: pl.width ? { width: pl.width, maxWidth: "100%" } : null }, pl.frame ? /* @__PURE__ */ h("div", { className: "wb-frame" }, /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps }))) : /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, E ? /* @__PURE__ */ h("div", { className: "wb-each", style: { gap: E.gap } }, E.values.map((v) => /* @__PURE__ */ h(C, { key: v, ...liveProps, ...{ [E.p]: v } }))) : tip2 ? /* @__PURE__ */ h(DS.Tooltip, { content: tip2 }, /* @__PURE__ */ h(C, { ...liveProps })) : kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps })));
   } else {
     const C = ex.C;
     full = fullCode(p.name, ex.code);
@@ -457,7 +461,9 @@ ${decl}${code}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
   };
-  return /* @__PURE__ */ h("section", { className: "wb" + (pl && panel ? " has-props" : ""), "aria-label": p.name + " preview" }, /* @__PURE__ */ h("div", { className: "wb-bar" }, /* @__PURE__ */ h(TopTools, null, pl && /* @__PURE__ */ h(DS.Tooltip, { content: panel ? "Hide controls" : "Show controls", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": panel ? "Hide controls" : "Show controls", "aria-pressed": panel, onClick: () => setPanel(!panel) }, /* @__PURE__ */ h(Svg, { n: "layout-sidebar-right" }))))), /* @__PURE__ */ h("div", { className: "wb-main" }, /* @__PURE__ */ h("div", { className: "wb-stage" }, stage), pl && /* @__PURE__ */ h("div", { className: "wb-props-wrap" + (panel ? " is-open" : ""), "aria-hidden": !panel, inert: panel ? void 0 : "" }, /* @__PURE__ */ h("div", { className: "wb-props", role: "group", "aria-label": "Props" }, GROUPS.map((g) => {
+  const prev = SEQ && idx > 0 ? SEQ[idx - 1] : null, next = SEQ && idx < SEQ.length - 1 ? SEQ[idx + 1] : null;
+  const code = view === "code";
+  const props = pl && /* @__PURE__ */ h("div", { className: "wb-props-wrap" + (panel ? " is-open" : ""), "aria-hidden": !panel, inert: panel ? void 0 : "" }, /* @__PURE__ */ h("div", { className: "wb-props", role: "group", "aria-label": "Props" }, GROUPS.map((g) => {
     const cs = ctrls.filter((c) => (c.g || GROUP_OF[c.p] || "State") === g);
     if (!cs.length) return null;
     const set = (key, v) => setVals({ ...vals, [key]: v });
@@ -471,15 +477,24 @@ ${decl}${code}`;
         onChange: (v) => {
           const o = c.o.find(([x]) => String(x) === v);
           const nv = o ? o[0] : v;
-          const next = { ...vals, [c.p]: nv };
+          const next2 = { ...vals, [c.p]: nv };
           timers.current.forEach(clearTimeout);
           setPhase("idle");
-          setVals(next);
+          setVals(next2);
         },
         options: c.o.map(([v, l]) => ({ value: String(v), label: l }))
       }
     )), cs.some((c) => c.t === "switch") && /* @__PURE__ */ h("div", { className: "wb-switches" }, cs.filter((c) => c.t === "switch").map((c) => /* @__PURE__ */ h(DS.Switch, { key: c.p, size: "sm", label: c.l, checked: !!vals[c.p], onChange: (v) => set(c.p, v) }))));
-  })))), /* @__PURE__ */ h("div", { className: "wb-dock", style: { height: codeH } }, /* @__PURE__ */ h("div", { className: "wb-resize", role: "separator", "aria-orientation": "horizontal", "aria-label": "Resize code panel", "aria-valuenow": codeH, "aria-valuemin": 120, "aria-valuemax": 720, tabIndex: 0, onPointerDown: dragCode, onKeyDown: keyCode }), /* @__PURE__ */ h("div", { className: "wb-codecard" }, /* @__PURE__ */ h("div", { className: "wb-codehead" }, /* @__PURE__ */ h("span", { className: "wb-codehead__t" }, /* @__PURE__ */ h(Svg, { n: "code" }), "Code"), /* @__PURE__ */ h("span", { className: "wb-codehead__acts" }, /* @__PURE__ */ h(DS.Button, { size: "sm", variant: "secondary", icon: /* @__PURE__ */ h(DS.Icons.Download, null), onClick: download }, "Download code"), /* @__PURE__ */ h(CopyBtn, { text: full, label: "Copy code" }))), /* @__PURE__ */ h("pre", { className: "wb-code" }, /* @__PURE__ */ h("code", { dangerouslySetInnerHTML: { __html: plainCode(full) } })))));
+  })));
+  const tip = (label, el) => /* @__PURE__ */ h(DS.Tooltip, { content: label, side: "bottom" }, el);
+  return /* @__PURE__ */ h("section", { className: "wb wb--card" + (pl && panel && !code ? " has-props" : "") + (code ? " is-code" : ""), "aria-label": p.name + " preview" }, /* @__PURE__ */ h("div", { className: "wb-head" }, /* @__PURE__ */ h("div", { className: "wb-head__l" }, tip(prev ? "Previous: " + prev.name : "Previous", /* @__PURE__ */ h("button", { className: "ico ico--nav", "aria-label": prev ? "Previous page: " + prev.name : "No previous page", disabled: !prev, onClick: () => {
+    if (prev) location.hash = prev.slug;
+  } }, /* @__PURE__ */ h(Svg, { n: "chevron-left" }))), tip(next ? "Next: " + next.name : "Next", /* @__PURE__ */ h("button", { className: "ico ico--nav", "aria-label": next ? "Next page: " + next.name : "No next page", disabled: !next, onClick: () => {
+    if (next) location.hash = next.slug;
+  } }, /* @__PURE__ */ h(Svg, { n: "chevron-right" }))), /* @__PURE__ */ h("h1", { className: "wb-head__t" }, p.name)), /* @__PURE__ */ h(TopTools, { afterShape: tip(code ? "Show preview" : "Show code", /* @__PURE__ */ h("button", { "aria-label": code ? "Show preview" : "Show code", className: "ico ico--toggle", "aria-pressed": code, onClick: () => setView(code ? "preview" : "code") }, /* @__PURE__ */ h(Svg, { n: "code" }))) }, tip("Replay", /* @__PURE__ */ h("button", { className: "ico", "aria-label": "Replay the preview", onClick: () => {
+    setView("preview");
+    reset();
+  } }, /* @__PURE__ */ h(Svg, { n: "refresh" }))), pl && tip(panel ? "Hide controls" : "Show controls", /* @__PURE__ */ h("button", { className: "ico", "aria-label": panel ? "Hide controls" : "Show controls", "aria-pressed": panel, disabled: code, onClick: () => setPanel(!panel) }, /* @__PURE__ */ h(Svg, { n: "layout-sidebar-right" }))))), /* @__PURE__ */ h("div", { className: "wb-main" }, code ? /* @__PURE__ */ h("div", { className: "wb-codecard" }, /* @__PURE__ */ h("div", { className: "wb-codehead" }, /* @__PURE__ */ h("span", { className: "wb-codehead__t" }, /* @__PURE__ */ h(Svg, { n: "code" }), "Code"), /* @__PURE__ */ h("span", { className: "wb-codehead__acts" }, /* @__PURE__ */ h(DS.Button, { size: "sm", variant: "secondary", icon: /* @__PURE__ */ h(DS.Icons.Download, null), onClick: download }, "Download code"), /* @__PURE__ */ h(CopyBtn, { text: full, label: "Copy code" }))), /* @__PURE__ */ h("pre", { className: "wb-code" }, /* @__PURE__ */ h("code", { dangerouslySetInnerHTML: { __html: plainCode(full) } }))) : /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("div", { className: "wb-stage" }, stage), props)));
 }
 function Checks({ items, no }) {
   const I = no ? DS.Icons.X : DS.Icons.Check;
@@ -532,7 +547,7 @@ function Workspace({ p, SEQ, idx }) {
   const impl = p.kind === "impl";
   const name = p.component || p.name;
   const imp = impl ? null : `const { ${usedNames((p.simple || p.hero).code, p.name) || name} } = window.SimpleDS;`;
-  return /* @__PURE__ */ h("div", { className: "ws" }, /* @__PURE__ */ h(Workbench, { p }), /* @__PURE__ */ h("aside", { className: "ws-info", "aria-label": "About " + p.name }, /* @__PURE__ */ h("div", { className: "ws-fade ws-fade--t", "aria-hidden": "true" }, /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null)), /* @__PURE__ */ h("div", { className: "ws-head" }, /* @__PURE__ */ h("h1", null, p.name), /* @__PURE__ */ h("p", { className: "ws-lede" }, p.desc), /* @__PURE__ */ h("div", { className: "ws-acts" }, /* @__PURE__ */ h(CopyBtn, { text: () => pageMarkdown(p), label: "Copy page as Markdown" })), !impl && /* @__PURE__ */ h(WsToc, { p })), /* @__PURE__ */ h("div", { className: "ws-body" }, impl ? /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "built-with" }, "Built with"), /* @__PURE__ */ h("p", { className: "ws-p" }, "Each piece is a Simple component; open its page for props and rules."), /* @__PURE__ */ h("div", { className: "ws-chips" }, p.uses.map((s) => /* @__PURE__ */ h(DS.Chip, { key: s, size: "sm", href: "#" + s }, pageBy(s).name)))) : /* @__PURE__ */ h(Fragment, null, p.usedIn && /* @__PURE__ */ h("p", { className: "ws-usedin" }, "Used in ", p.usedIn.map((s, i) => /* @__PURE__ */ h(Fragment, { key: s }, i > 0 && ", ", /* @__PURE__ */ h("a", { href: "#" + s }, pageBy(s).name)))), p.slug === "toast" && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "usage" }, "Usage"), /* @__PURE__ */ h("div", { className: "ws-cmd" }, /* @__PURE__ */ h("code", null, "npx shadcn@latest add @simple/toast"), /* @__PURE__ */ h(CopyIcon, { text: "npx shadcn@latest add @simple/toast" })), /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg" }, "The toast function"), /* @__PURE__ */ h("p", { className: "ws-p" }, "Mount ", /* @__PURE__ */ h("code", { className: "ws-ic" }, "<Toaster />"), " once near the root, then call:"), /* @__PURE__ */ h("div", { className: "ws-cmd ws-cmd--block" }, /* @__PURE__ */ h("pre", { dangerouslySetInnerHTML: { __html: plainCode(p.api) } }))), p.slug !== "toast" && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "usage" }, "Usage"), REG[p.slug] ? /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("p", { className: "ws-p" }, "Add it with the shadcn CLI. It copies the source into ", /* @__PURE__ */ h("code", { className: "ws-ic" }, "components/ui"), ", so you own and can edit it. First-time setup is on the ", /* @__PURE__ */ h("a", { href: "#installation" }, "Installation"), " page."), /* @__PURE__ */ h("div", { className: "ws-cmd" }, /* @__PURE__ */ h("code", null, "npx shadcn@latest add " + REG[p.slug].map((n) => "@simple/" + n).join(" ")), /* @__PURE__ */ h(CopyIcon, { text: "npx shadcn@latest add " + REG[p.slug].map((n) => "@simple/" + n).join(" ") }))) : /* @__PURE__ */ h("p", { className: "ws-p" }, "Not in the shadcn registry yet: load the Simple DS bundle and use it from ", /* @__PURE__ */ h("code", { className: "ws-ic" }, "window.SimpleDS"), ". Setup is on the ", /* @__PURE__ */ h("a", { href: "#installation" }, "Installation"), " page.")), /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "guidance" }, "When to use"), /* @__PURE__ */ h("div", { className: "ws-when" }, /* @__PURE__ */ h("p", { className: "ws-when__l" }, "Use it for"), /* @__PURE__ */ h(Checks, { items: p.when }), /* @__PURE__ */ h("p", { className: "ws-when__l" }, "Not for"), /* @__PURE__ */ h(Checks, { items: p.whenNot, no: true })), p.rules && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "feedback" }, p.rulesTitle || "Feedback after a click"), /* @__PURE__ */ h(Checks, { items: p.rules })), /* @__PURE__ */ h("h2", { className: "ws-h", id: "api" }, "API reference"), /* @__PURE__ */ h("p", { className: "ws-p" }, "Every setting the component accepts. Ones marked ", /* @__PURE__ */ h("span", { className: "ws-req" }, "*"), " are required."), p.props.map((i) => /* @__PURE__ */ h(WsProps, { key: i, iface: i })), p.keyboard && p.keyboard.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "keyboard" }, "Keyboard"), /* @__PURE__ */ h("dl", { className: "ws-keys" }, p.keyboard.map(([key, a]) => /* @__PURE__ */ h("div", { key }, /* @__PURE__ */ h("dt", null, key.split(" / ").map((x) => /* @__PURE__ */ h("kbd", { key: x }, x))), /* @__PURE__ */ h("dd", null, a))))), /* @__PURE__ */ h("h2", { className: "ws-h", id: "accessibility" }, "Accessibility"), /* @__PURE__ */ h(Checks, { items: p.a11y }), p.motion && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "motion" }, "Motion"), /* @__PURE__ */ h("p", { className: "ws-p" }, p.motion)), p.related && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "related" }, "Related"), /* @__PURE__ */ h("div", { className: "ws-chips" }, p.related.map((r) => {
+  return /* @__PURE__ */ h("div", { className: "ws" }, /* @__PURE__ */ h(Workbench, { p, SEQ, idx }), /* @__PURE__ */ h("aside", { className: "ws-info", "aria-label": "About " + p.name }, /* @__PURE__ */ h("div", { className: "ws-fade ws-fade--t", "aria-hidden": "true" }, /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null)), /* @__PURE__ */ h("div", { className: "ws-head" }, /* @__PURE__ */ h("p", { className: "ws-lede" }, p.desc), /* @__PURE__ */ h("div", { className: "ws-acts" }, /* @__PURE__ */ h(CopyBtn, { text: () => pageMarkdown(p), label: "Copy page as Markdown" }))), /* @__PURE__ */ h("div", { className: "ws-body" }, impl ? /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "built-with" }, "Built with"), /* @__PURE__ */ h("p", { className: "ws-p" }, "Each piece is a Simple component; open its page for props and rules."), /* @__PURE__ */ h("div", { className: "ws-chips" }, p.uses.map((s) => /* @__PURE__ */ h(DS.Chip, { key: s, size: "sm", href: "#" + s }, pageBy(s).name)))) : /* @__PURE__ */ h(Fragment, null, p.usedIn && /* @__PURE__ */ h("p", { className: "ws-usedin" }, "Used in ", p.usedIn.map((s, i) => /* @__PURE__ */ h(Fragment, { key: s }, i > 0 && ", ", /* @__PURE__ */ h("a", { href: "#" + s }, pageBy(s).name)))), p.slug === "toast" && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "usage" }, "Usage"), /* @__PURE__ */ h("div", { className: "ws-cmd" }, /* @__PURE__ */ h("code", null, "npx shadcn@latest add @simple/toast"), /* @__PURE__ */ h(CopyIcon, { text: "npx shadcn@latest add @simple/toast" })), /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg" }, "The toast function"), /* @__PURE__ */ h("p", { className: "ws-p" }, "Mount ", /* @__PURE__ */ h("code", { className: "ws-ic" }, "<Toaster />"), " once near the root, then call:"), /* @__PURE__ */ h("div", { className: "ws-cmd ws-cmd--block" }, /* @__PURE__ */ h("pre", { dangerouslySetInnerHTML: { __html: plainCode(p.api) } }))), p.slug !== "toast" && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "usage" }, "Usage"), REG[p.slug] ? /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("p", { className: "ws-p" }, "Add it with the shadcn CLI. It copies the source into ", /* @__PURE__ */ h("code", { className: "ws-ic" }, "components/ui"), ", so you own and can edit it. First-time setup is on the ", /* @__PURE__ */ h("a", { href: "#installation" }, "Installation"), " page."), /* @__PURE__ */ h("div", { className: "ws-cmd" }, /* @__PURE__ */ h("code", null, "npx shadcn@latest add " + REG[p.slug].map((n) => "@simple/" + n).join(" ")), /* @__PURE__ */ h(CopyIcon, { text: "npx shadcn@latest add " + REG[p.slug].map((n) => "@simple/" + n).join(" ") }))) : /* @__PURE__ */ h("p", { className: "ws-p" }, "Not in the shadcn registry yet: load the Simple DS bundle and use it from ", /* @__PURE__ */ h("code", { className: "ws-ic" }, "window.SimpleDS"), ". Setup is on the ", /* @__PURE__ */ h("a", { href: "#installation" }, "Installation"), " page.")), /* @__PURE__ */ h("h2", { className: "ws-h ws-h--lg", id: "guidance" }, "When to use"), /* @__PURE__ */ h("div", { className: "ws-when" }, /* @__PURE__ */ h("p", { className: "ws-when__l" }, "Use it for"), /* @__PURE__ */ h(Checks, { items: p.when }), /* @__PURE__ */ h("p", { className: "ws-when__l" }, "Not for"), /* @__PURE__ */ h(Checks, { items: p.whenNot, no: true })), p.rules && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "feedback" }, p.rulesTitle || "Feedback after a click"), /* @__PURE__ */ h(Checks, { items: p.rules })), /* @__PURE__ */ h("h2", { className: "ws-h", id: "api" }, "API reference"), /* @__PURE__ */ h("p", { className: "ws-p" }, "Every setting the component accepts. Ones marked ", /* @__PURE__ */ h("span", { className: "ws-req" }, "*"), " are required."), p.props.map((i) => /* @__PURE__ */ h(WsProps, { key: i, iface: i })), p.keyboard && p.keyboard.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "keyboard" }, "Keyboard"), /* @__PURE__ */ h("dl", { className: "ws-keys" }, p.keyboard.map(([key, a]) => /* @__PURE__ */ h("div", { key }, /* @__PURE__ */ h("dt", null, key.split(" / ").map((x) => /* @__PURE__ */ h("kbd", { key: x }, x))), /* @__PURE__ */ h("dd", null, a))))), /* @__PURE__ */ h("h2", { className: "ws-h", id: "accessibility" }, "Accessibility"), /* @__PURE__ */ h(Checks, { items: p.a11y }), p.motion && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "motion" }, "Motion"), /* @__PURE__ */ h("p", { className: "ws-p" }, p.motion)), p.related && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { className: "ws-h", id: "related" }, "Related"), /* @__PURE__ */ h("div", { className: "ws-chips" }, p.related.map((r) => {
     const q = LIVE.find((x) => x.slug === r);
     return q ? /* @__PURE__ */ h(DS.Chip, { key: r, size: "sm", href: "#" + r }, q.name) : null;
   })))), /* @__PURE__ */ h(WsPager, { SEQ, idx })), /* @__PURE__ */ h("div", { className: "ws-fade ws-fade--b", "aria-hidden": "true" }, /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null), /* @__PURE__ */ h("i", null))));

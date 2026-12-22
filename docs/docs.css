@@ -854,3 +854,63 @@ body{background:var(--color-bg-subtle)}
 /* Keyboard: keys on one line, what they do underneath (as in Figma) */
 .ws-keys>div{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 0}
 .ws-keys dt{flex-wrap:wrap}
+/* Figma 320:2961 (rev 3): the whole page sits on bg/subtle with no column borders;
+   the preview and the props panel are two white cards (border/subtle, radius/3xl) */
+.side{border-right:0;padding-right:20px}
+.ws,.wb,.wb-bar{background:var(--color-bg-subtle)}
+.wb-bar{border:0;box-shadow:none}
+.wb-stage,.wb.has-props .wb-stage,.wb:not(.has-props) .wb-stage{border:1px solid var(--color-border-subtle);border-radius:var(--radius-3xl);background-color:var(--color-bg-default)}
+.wb-props,.wb.has-props .wb-props,.wb-props-wrap>.wb-props{border:1px solid var(--color-border-subtle);border-radius:var(--radius-3xl);background:var(--color-bg-default);box-shadow:none}
+.wb-props-wrap{clip-path:none}
+.wb-codecard,.wb-codecard{border:0;border-bottom:1px solid var(--color-border-default);border-radius:0;background:var(--color-bg-subtle)}
+.wb-codehead{height:52px;min-height:52px;padding:12px 12px 8px;border:0}
+.ws-info{background:var(--color-bg-subtle);border:0;border-left:0;box-shadow:none;padding:24px 32px}
+.ws-fade--t,.ws-fade--b{margin-left:-32px;margin-right:-32px}
+.ws-fade--b::after{background:linear-gradient(to bottom,transparent,var(--color-bg-subtle) 90%)}
+
+/* ===== Figma 377:877 (UI Update): one white card per component page =====
+   page on bg/subtle → 48px around a white card (radius 28, padding 8);
+   header 40px: page arrows + title on the left, tools on the right;
+   below it the preview and the props panel as two bg/subtle tiles (radius/3xl), 8px apart.
+   Code (</>) swaps the tiles for the code. The written docs follow under the card. */
+:root{--wb-ring:0 2px 4px 0 rgba(0,0,0,.04),0 1px 2px -1px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.06)}
+.dark,[data-theme="dark"]{--wb-ring:0 2px 4px 0 rgba(0,0,0,.24),0 1px 2px -1px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.08)}
+.ws{display:block;min-height:100dvh;padding:48px;box-sizing:border-box;background:var(--color-bg-subtle)}
+.wb.wb--card{position:relative;top:auto;display:flex;flex-direction:column;height:calc(100dvh - 96px);min-height:560px;box-sizing:border-box;padding:8px;border:0;border-radius:28px;background:var(--color-bg-default);box-shadow:var(--wb-ring);overflow:visible}
+.wb-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none;height:40px;box-sizing:border-box;padding:0 8px 8px}
+.wb-head__l{display:flex;align-items:center;gap:2px;min-width:0}
+.wb-head__t{margin:0 0 0 2px;font:500 16px/24px var(--font-sans,'Geist'),sans-serif;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-head .tools{gap:4px}
+.wb-head .ico{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--radius-full);background:none;color:var(--color-text-secondary);cursor:pointer;transition:background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
+.wb-head .ico svg{width:20px;height:20px}
+.wb-head .ico:hover:not(:disabled){background:var(--color-bg-subtle);color:var(--color-text-primary)}
+.wb-head .ico:disabled{color:var(--color-text-muted);cursor:default;opacity:.6}
+.wb-head .ico--toggle[aria-pressed="true"]{background:var(--color-bg-subtle);color:var(--color-text-primary)}
+.wb-head .ico[aria-label$="controls"][aria-pressed="true"]{color:var(--color-text-primary)}
+.wb-head .ico:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:1px}
+.wb--card .wb-main{display:flex;flex:1 1 auto;min-height:0;gap:0;padding:0;background:none}
+.wb--card.has-props .wb-main{gap:0}
+.wb--card .wb-stage,.wb--card.has-props .wb-stage,.wb--card:not(.has-props) .wb-stage{flex:1 1 auto;min-width:0;height:auto;max-height:none;padding:24px;box-sizing:border-box;border:0;border-radius:var(--radius-3xl);background:var(--color-bg-subtle);background-image:none;box-shadow:var(--shadow-100),var(--wb-ring);overflow:auto}
+.wb--card .wb-props-wrap{width:0;margin-left:0;padding:0;clip-path:inset(-6px)}
+.wb--card .wb-props-wrap.is-open{width:215px;margin-left:8px}
+.wb.wb--card .wb-props,.wb.wb--card.has-props .wb-props,.wb.wb--card .wb-props-wrap>.wb-props,.wb.wb--card.has-props .wb-props-wrap>.wb-props{position:static;width:215px;height:100%;max-height:none;box-sizing:border-box;padding:24px;gap:0;border:0;border-radius:var(--radius-3xl);background:var(--color-bg-subtle);box-shadow:var(--shadow-100),var(--wb-ring);overflow-y:auto}
+.wb--card .wb-group{gap:12px;padding:16px 0 0;margin:0;border-top:1px solid var(--color-border-subtle)}
+.wb--card .wb-group:first-child{padding-top:0;border-top:0}
+.wb--card .wb-group:not(:last-child){padding-bottom:16px}
+/* code view */
+.wb--card .wb-codecard{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0;padding:16px;box-sizing:border-box;border:0;border-radius:var(--radius-3xl);background:var(--color-bg-subtle);box-shadow:var(--shadow-100),var(--wb-ring);overflow:hidden}
+.wb--card .wb-codehead{height:52px;min-height:52px;padding:12px 12px 8px;border:0;background:none}
+.wb--card .wb-code{flex:1 1 auto;min-height:0;margin:0;padding:16px 24px;border:0;border-bottom:1px solid var(--color-border-default);background:none;overflow:auto}
+/* the written docs follow under the card */
+.ws .ws-info{position:static;display:block;height:auto;max-width:720px;margin:48px 0 0;padding:0 16px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.ws .ws-fade{display:none}
+.ws .ws-head{position:static;padding-top:0;background:none}
+@media (max-width:960px){
+  .ws{padding:16px}
+  .wb.wb--card{height:auto;min-height:0}
+  .wb--card .wb-main{flex-direction:column;gap:8px}
+  .wb--card .wb-stage{min-height:360px}
+  .wb--card .wb-props-wrap.is-open{width:auto;padding-left:0}
+  .wb--card .wb-props,.wb--card .wb-props-wrap>.wb-props{width:auto;height:auto}
+  .ws .ws-info{margin-top:32px;padding:0 8px}
+}
