@@ -919,3 +919,5 @@ body{background:var(--color-bg-subtle)}
 /* Figma 377:878: the page content is 1280px at most, centred (80px either side on a 1440 screen) */
 @media (min-width:961px){.frame{max-width:1280px;margin-inline:auto}}
 html,body{background:var(--color-bg-subtle)}
+/* Figma 377:878: the card is a fixed 560px tall; the props panel scrolls inside it when it runs longer */
+@media (min-width:961px){.wb.wb--card{height:560px;min-height:0}}
