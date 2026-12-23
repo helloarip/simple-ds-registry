@@ -1888,3 +1888,12 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 .pg-check.is-checked, .pg-handoff__check, .pg-btn.pg-hold.is-locked:disabled { color: var(--color-text-inverse); }
 .pg-choice__input:checked + .pg-radio::after, .pg-switch.is-checked .pg-switch__thumb { background: var(--color-text-inverse); }
 .pg-tooltip { background: var(--color-text-primary); color: var(--color-bg-default); }
+
+/* StatusPill, Figma 25:68: Pill is 20px tall, padding 2/8/2/4, 4px between the 14px icon and a 12/16 medium label in the tone colour;
+   Neutral keeps a text-primary icon. Plain: the icon and the 14/20 label are both text-primary (no tone colour). */
+.pg-pill:not(.pg-pill--plain) { height: 20px; padding: 2px 8px 2px 4px; gap: var(--spacing-1); }
+.pg-pill.pg-pill--no-icon:not(.pg-pill--plain) { padding-left: 8px; }
+.pg-pill:not(.pg-pill--plain) .pg-pill__label { font-size: 12px; line-height: 16px; font-weight: 500; color: inherit; }
+.pg-pill.pg-pill--neutral:not(.pg-pill--plain) > svg { color: var(--color-text-primary); }
+.pg-pill.pg-pill--plain[class] > svg, .pg-pill.pg-pill--plain[class] > .pg-spinner { color: var(--color-text-primary); }
+.pg-pill.pg-pill--plain .pg-pill__label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-primary); }

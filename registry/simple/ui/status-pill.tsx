@@ -18,10 +18,6 @@ const pill: Record<string, string> = {
   info: "bg-(--color-bg-info-subtle) text-(--color-text-info) shadow-[inset_0_-1px_2px_0_var(--color-border-info),inset_0_1px_2px_0_var(--color-border-info)]",
   highlight: "bg-(--color-bg-highlight-subtle) text-(--color-text-highlight) shadow-[inset_0_-1px_2px_0_var(--color-border-highlight),inset_0_1px_2px_0_var(--color-border-highlight)]",
 }
-const plainIcon: Record<string, string> = {
-  completed: "[&>svg]:text-(--color-text-positive)", pending: "[&>svg]:text-(--color-text-warning)", alert: "[&>svg]:text-(--color-text-negative)",
-  neutral: "[&>svg]:text-(--color-text-neutral)", info: "[&>svg]:text-(--color-text-info)", highlight: "[&>svg]:text-(--color-text-highlight)",
-}
 
 type StatusPillProps = Omit<React.ComponentProps<"span">, "children"> & {
   status?: Status
@@ -29,11 +25,11 @@ type StatusPillProps = Omit<React.ComponentProps<"span">, "children"> & {
   children?: React.ReactNode
   /** Replaces the 14px status icon; false hides it. */
   icon?: React.ReactNode | false
-  /** pill = filled (default); plain = coloured icon and a dark 14px label. */
+  /** pill = filled (default); plain = icon and 14px label both in text-primary. */
   appearance?: "pill" | "plain"
 }
 
-/** A 24px status label: icon plus word, in the tone's subtle fill with a soft inner edge. */
+/** A 20px status label (Figma 25:68): icon plus word, in the tone's subtle fill with a soft inner edge. */
 function StatusPill({ className, status = "success", children, icon, appearance = "pill", ...props }: StatusPillProps) {
   const s = alias[status] || status
   const Icon = icons[s] || IconCircleCheck
@@ -44,8 +40,8 @@ function StatusPill({ className, status = "success", children, icon, appearance 
       className={cn(
         "box-border inline-flex items-center gap-1 font-sans font-medium whitespace-nowrap",
         appearance === "pill"
-          ? cn("h-6 rounded-(--radius-control) pr-2.5 text-xs leading-4", mark ? "pl-1.5" : "pl-2.5", pill[s])
-          : cn("text-sm leading-5 text-(--color-text-primary)", plainIcon[s]),
+          ? cn("h-5 rounded-(--radius-control) py-0.5 pr-2 text-xs leading-4", mark ? "pl-1" : "pl-2", s === "neutral" && "[&>svg]:text-(--color-text-primary)", pill[s])
+          : "text-sm leading-5 text-(--color-text-primary)",
         className
       )}
       {...props}
