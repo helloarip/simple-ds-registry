@@ -141,6 +141,7 @@ ${code.split("\n").map((l) => "  " + l).join("\n")}
 const GROUP_OF = {
   variant: "Appearance",
   size: "Appearance",
+  shape: "Appearance",
   rounded: "Appearance",
   type: "Appearance",
   direction: "Appearance",

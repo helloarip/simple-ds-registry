@@ -1897,3 +1897,6 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 .pg-pill.pg-pill--neutral:not(.pg-pill--plain) > svg { color: var(--color-text-primary); }
 .pg-pill.pg-pill--plain[class] > svg, .pg-pill.pg-pill--plain[class] > .pg-spinner { color: var(--color-text-primary); }
 .pg-pill.pg-pill--plain .pg-pill__label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-primary); }
+
+/* Button shape (Figma 24:98 Shape=Rounded|Square): Square uses the Radius "Square" values on this button only */
+.pg-btn--square { --radius-control: var(--radius-md); --radius-control-inner: var(--radius-sm); }

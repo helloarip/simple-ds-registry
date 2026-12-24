@@ -39,8 +39,13 @@ const buttonVariants = cva(
         sm: "h-8 gap-0.5 px-3 text-sm leading-5 [&_svg]:size-4",
         md: "h-10 gap-2 px-4 text-base leading-6 [&_svg]:size-5",
       },
+      /** rounded = pill (default); square = 8px corners, the Radius "Square" values on this button only (Figma 24:98). */
+      shape: {
+        rounded: "",
+        square: "[--radius-control:var(--radius-md)] [--radius-control-inner:var(--radius-sm)]",
+      },
     },
-    defaultVariants: { variant: "primary", size: "md" },
+    defaultVariants: { variant: "primary", size: "md", shape: "rounded" },
   }
 )
 
@@ -52,12 +57,12 @@ type ButtonProps = ButtonPrimitive.Props &
     iconRight?: React.ReactNode
   }
 
-function Button({ className, variant, size, loading = false, iconLeft, iconRight, disabled, children, ...props }: ButtonProps) {
+function Button({ className, variant, size, shape, loading = false, iconLeft, iconRight, disabled, children, ...props }: ButtonProps) {
   const lead = loading ? <Spinner size={size === "sm" ? 16 : 20} label="" aria-hidden /> : iconLeft
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size }), loading && "cursor-progress", className)}
+      className={cn(buttonVariants({ variant, size, shape }), loading && "cursor-progress", className)}
       disabled={disabled}
       aria-busy={loading || undefined}
       {...props}

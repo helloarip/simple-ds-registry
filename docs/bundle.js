@@ -31,7 +31,7 @@
     for (var k in props) if (Object.prototype.hasOwnProperty.call(props, k) && own.indexOf(k) === -1) out[k] = props[k];
     return out;
   }
-  var BTN_OWN = ['variant', 'size', 'block', 'icon', 'children', 'className', 'type', 'label', 'iconRight', 'loading', 'loadingLabel'];
+  var BTN_OWN = ['variant', 'size', 'block', 'icon', 'children', 'className', 'type', 'label', 'iconRight', 'loading', 'loadingLabel', 'shape'];
   /* Button. Press: a soft light blooms from the pointer and the pill swells for a beat.
      loading swaps the content for a spinner; any change of content (loading, label, icons)
      morphs the width and fades the new content in. */
@@ -80,7 +80,7 @@
       onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') press(e); if (userKey) userKey(e); },
       onClick: function (e) { if (props.loading) { e.preventDefault(); return; } if (userClick) userClick(e); },
       onAnimationEnd: function (e) { if (e.animationName === 'pg-btn-press') setPressN(0); if (userAnimEnd) userAnimEnd(e); },
-      className: cx('pg-btn', 'pg-btn--' + variant, 'pg-btn--' + size, props.block && 'pg-btn--block', props.loading && 'is-loading', pressN && 'is-pressed', props.className)
+      className: cx('pg-btn', 'pg-btn--' + variant, 'pg-btn--' + size, props.shape === 'square' && 'pg-btn--square', props.block && 'pg-btn--block', props.loading && 'is-loading', pressN && 'is-pressed', props.className)
     }), content);
   }
 
