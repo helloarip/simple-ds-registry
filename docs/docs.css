@@ -948,3 +948,5 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
 .ns-body .ng{transition:opacity 220ms var(--ease-standard),translate 320ms var(--ease-spring);transition-delay:calc(40ms + var(--i,0) * 35ms)}
 .ns.is-shut .ns-body .ng{opacity:0;translate:0 -6px;transition-duration:120ms,160ms;transition-delay:0s}
 @media (prefers-reduced-motion:reduce){.ns-body,.ns-body .ng,.ns-h__f{transition:none}}
+/* Figma 377:878 (26 Dec): content is 1280px at most and centred (80px either side on a 1440 screen); the card keeps the full height */
+@media (min-width:961px){.frame{max-width:1280px;margin-inline:auto}}
