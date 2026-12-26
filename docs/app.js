@@ -839,6 +839,25 @@ function App() {
     return () => removeEventListener("keydown", k);
   }, []);
   const sideRef = useRef();
+  const topOf = (pg) => {
+    if (!pg) return null;
+    if (pg.kind === "impl") return "implSections";
+    const t = NAV_TOP.find(([, , , subs]) => subs.includes(pg.group));
+    return t ? "components" + t[0] : null;
+  };
+  const [closed, setClosed] = useState(() => {
+    const o = {};
+    NAV_TOP.forEach(([top]) => {
+      if (top !== "Getting started") o["components" + top] = true;
+    });
+    const k = topOf(p);
+    if (k) o[k] = false;
+    return o;
+  });
+  useEffect(() => {
+    const k = topOf(p);
+    if (k && closed[k]) setClosed((c) => ({ ...c, [k]: false }));
+  }, [slug]);
   const prevSlug = useRef(slug);
   useLayoutEffect(() => {
     const aside = sideRef.current, prev = prevSlug.current;
@@ -878,11 +897,27 @@ function App() {
       onChange: setTab,
       items: [{ value: "components", label: "Base" }, { value: "impl", label: "Sections" }]
     }
-  )), /* @__PURE__ */ h("button", { className: "side-search", onClick: () => setPal(true), "aria-label": "Search components" }, /* @__PURE__ */ h(Svg, { n: "magnifying-glass" }), /* @__PURE__ */ h("span", null, "Search..."), /* @__PURE__ */ h("span", { className: "side-search__k", "aria-hidden": "true" }, /* @__PURE__ */ h("kbd", null, "\u2318"), /* @__PURE__ */ h("kbd", null, "K"))), (tab === "impl" ? [["Sections", "components", "blue", IMPL_GROUPS]] : NAV_TOP).map(([top, icon, tone, subs]) => /* @__PURE__ */ h("div", { key: tab + top, className: "ns", role: "group", "aria-labelledby": "nav-" + slugify(top) }, /* @__PURE__ */ h("div", { className: "ns-h", id: "nav-" + slugify(top) }, /* @__PURE__ */ h("span", { className: "ns-h__i is-" + tone }, /* @__PURE__ */ h(Svg, { n: icon })), top), subs.map((g) => {
-    const items = PAGES.filter((x) => x.group === g && !x.hidden && (tab === "impl" ? x.kind === "impl" : x.kind !== "impl"));
-    const sub = subs.length > 1 || g !== top;
-    return /* @__PURE__ */ h("div", { key: g, className: "ng", role: sub ? "group" : void 0, "aria-label": sub ? g : void 0 }, sub && /* @__PURE__ */ h("div", { className: "ng-h" }, g), items.map((x) => x.kind === "soon" ? /* @__PURE__ */ h("span", { key: x.slug, className: "soon", "aria-disabled": "true" }, x.name, /* @__PURE__ */ h("em", null, "Soon")) : /* @__PURE__ */ h("a", { key: x.slug, href: "#" + x.slug, "aria-current": x.slug === slug ? "page" : void 0 }, x.name)));
-  })))), p.kind === "doc" ? /* @__PURE__ */ h("div", { className: "main" }, /* @__PURE__ */ h("div", { className: "doc-bar" }, /* @__PURE__ */ h(TopTools, null)), /* @__PURE__ */ h("article", { className: "doc", key: slug }, /* @__PURE__ */ h("span", { className: "pg-chip pg-chip--sm eyebrow" }, /* @__PURE__ */ h("span", { className: "pg-chip__icon" }, /* @__PURE__ */ h(DS.Icons.Files, null)), /* @__PURE__ */ h("span", { className: "pg-chip__label" }, p.group)), /* @__PURE__ */ h("h1", null, p.name), /* @__PURE__ */ h("p", { className: "lede" }, p.desc), p.slug === "introduction" ? /* @__PURE__ */ h(IntroPage, null) : /* @__PURE__ */ h(InstallPage, null), /* @__PURE__ */ h("nav", { className: "pager", "aria-label": "Pages" }, idx > 0 && /* @__PURE__ */ h("a", { href: "#" + SEQ[idx - 1].slug }, /* @__PURE__ */ h("small", null, "Previous"), /* @__PURE__ */ h("b", null, SEQ[idx - 1].name)), idx < SEQ.length - 1 && /* @__PURE__ */ h("a", { className: "nx", href: "#" + SEQ[idx + 1].slug }, /* @__PURE__ */ h("small", null, "Next"), /* @__PURE__ */ h("b", null, SEQ[idx + 1].name))))) : /* @__PURE__ */ h(Workspace, { p, SEQ, idx, key: slug })), /* @__PURE__ */ h(DS.Toaster, { position: "bottom-end" }), pal && /* @__PURE__ */ h(Palette, { onClose: () => setPal(false) })));
+  )), /* @__PURE__ */ h("button", { className: "side-search", onClick: () => setPal(true), "aria-label": "Search components" }, /* @__PURE__ */ h(Svg, { n: "magnifying-glass" }), /* @__PURE__ */ h("span", null, "Search..."), /* @__PURE__ */ h("span", { className: "side-search__k", "aria-hidden": "true" }, /* @__PURE__ */ h("kbd", null, "\u2318"), /* @__PURE__ */ h("kbd", null, "K"))), (tab === "impl" ? [["Sections", "components", "blue", IMPL_GROUPS]] : NAV_TOP).map(([top, icon, tone, subs]) => {
+    const fold = top !== "Getting started";
+    const shut = fold && !!closed[tab + top];
+    return /* @__PURE__ */ h("div", { key: tab + top, className: "ns" + (fold ? " ns--fold" : "") + (shut ? " is-shut" : ""), role: "group", "aria-labelledby": "nav-" + slugify(top) }, fold ? /* @__PURE__ */ h(
+      "button",
+      {
+        type: "button",
+        className: "ns-h ns-h--btn",
+        id: "nav-" + slugify(top),
+        "aria-expanded": !shut,
+        "aria-controls": "nav-body-" + slugify(top),
+        onClick: () => setClosed({ ...closed, [tab + top]: !shut })
+      },
+      /* @__PURE__ */ h("span", { className: "ns-h__f", "aria-hidden": "true" }, /* @__PURE__ */ h(Svg, { n: shut ? "folder" : "folder-open" })),
+      top
+    ) : /* @__PURE__ */ h("div", { className: "ns-h", id: "nav-" + slugify(top) }, /* @__PURE__ */ h("span", { className: "ns-h__i is-" + tone }, /* @__PURE__ */ h(Svg, { n: icon })), top), /* @__PURE__ */ h("div", { className: "ns-body", id: "nav-body-" + slugify(top), inert: shut ? "" : void 0 }, /* @__PURE__ */ h("div", { className: "ns-body__in" }, subs.map((g) => {
+      const items = PAGES.filter((x) => x.group === g && !x.hidden && (tab === "impl" ? x.kind === "impl" : x.kind !== "impl"));
+      const sub = subs.length > 1 || g !== top;
+      return /* @__PURE__ */ h("div", { key: g, className: "ng", role: sub ? "group" : void 0, "aria-label": sub ? g : void 0 }, sub && /* @__PURE__ */ h("div", { className: "ng-h" }, g), items.map((x) => x.kind === "soon" ? /* @__PURE__ */ h("span", { key: x.slug, className: "soon", "aria-disabled": "true" }, x.name, /* @__PURE__ */ h("em", null, "Soon")) : /* @__PURE__ */ h("a", { key: x.slug, href: "#" + x.slug, "aria-current": x.slug === slug ? "page" : void 0 }, x.name)));
+    }))));
+  })), p.kind === "doc" ? /* @__PURE__ */ h("div", { className: "main" }, /* @__PURE__ */ h("div", { className: "doc-bar" }, /* @__PURE__ */ h(TopTools, null)), /* @__PURE__ */ h("article", { className: "doc", key: slug }, /* @__PURE__ */ h("span", { className: "pg-chip pg-chip--sm eyebrow" }, /* @__PURE__ */ h("span", { className: "pg-chip__icon" }, /* @__PURE__ */ h(DS.Icons.Files, null)), /* @__PURE__ */ h("span", { className: "pg-chip__label" }, p.group)), /* @__PURE__ */ h("h1", null, p.name), /* @__PURE__ */ h("p", { className: "lede" }, p.desc), p.slug === "introduction" ? /* @__PURE__ */ h(IntroPage, null) : /* @__PURE__ */ h(InstallPage, null), /* @__PURE__ */ h("nav", { className: "pager", "aria-label": "Pages" }, idx > 0 && /* @__PURE__ */ h("a", { href: "#" + SEQ[idx - 1].slug }, /* @__PURE__ */ h("small", null, "Previous"), /* @__PURE__ */ h("b", null, SEQ[idx - 1].name)), idx < SEQ.length - 1 && /* @__PURE__ */ h("a", { className: "nx", href: "#" + SEQ[idx + 1].slug }, /* @__PURE__ */ h("small", null, "Next"), /* @__PURE__ */ h("b", null, SEQ[idx + 1].name))))) : /* @__PURE__ */ h(Workspace, { p, SEQ, idx, key: slug })), /* @__PURE__ */ h(DS.Toaster, { position: "bottom-end" }), pal && /* @__PURE__ */ h(Palette, { onClose: () => setPal(false) })));
 }
 (function() {
   function edge(el) {
