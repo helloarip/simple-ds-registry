@@ -994,3 +994,7 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
 @media (min-width:961px){.frame{grid-template-columns:260px minmax(0,1fr)}}
 .side .ng a,.side .ns a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .side .ng a>span:not(:first-child),.side .ns a>span{overflow:hidden;text-overflow:ellipsis}
+/* iOS/iPadOS Safari: overflow-x:clip on html/body propagates to the viewport and can stop touch scrolling of the page;
+   clip on the layout frame instead (clip makes no scroll container, so sticky still works) */
+html,body{overflow-x:visible}
+.frame{overflow-x:clip}
