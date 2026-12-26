@@ -964,3 +964,28 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
 .dark .wb-props .pg-select__chevron,[data-theme="dark"] .wb-props .pg-select__chevron,
 .dark .wb-props .pg-dropdown svg,[data-theme="dark"] .wb-props .pg-dropdown svg{color:var(--color-text-neutral)}
 .dark .side .ng-h,[data-theme="dark"] .side .ng-h{color:rgba(168,168,168,.55)}
+
+/* ===== Introduction / doc pages, Figma 484:6611: an 860px article centred in the main column, 48px from the top;
+   24/32 title, 18/28 lede, full-width intro paragraph and three facts; 3-up component cards (radius 16, soft ring) ===== */
+.main{padding:48px 48px 80px;grid-template-columns:minmax(0,860px);justify-content:center}
+.doc h1{margin:0;font:500 24px/32px var(--font-sans,'Geist'),sans-serif;color:var(--color-text-primary);letter-spacing:0}
+.doc .lede{margin:8px 0 0;max-width:none;font-size:18px;line-height:28px;color:var(--color-text-secondary)}
+.intro{margin-top:16px}
+.intro__p{margin:0;font-size:16px;line-height:28px;color:var(--color-text-secondary)}
+.intro__p b{font-weight:500;color:var(--color-text-primary)}
+.intro__facts{display:flex;gap:24px;padding-top:20px}
+.intro__facts>div{display:flex;flex-direction:column}
+.intro__facts b{font:500 32px/40px var(--font-sans,'Geist'),sans-serif;color:var(--color-text-primary)}
+.intro__facts span{font-size:14px;line-height:20px;color:var(--color-text-tertiary)}
+.doc h2#components{margin:64px 0 0;font:500 18px/26px var(--font-sans,'Geist'),sans-serif;color:var(--color-text-primary)}
+.doc h2#components+.sub{margin:8px 0 0;font-size:18px;line-height:28px;color:var(--color-text-secondary)}
+.doc h3[id^="g-"]{margin:32px 0 0;font:500 16px/24px var(--font-sans,'Geist'),sans-serif;color:var(--color-text-primary)}
+.doc .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.doc .card{border:0;border-radius:16px;background:var(--color-bg-default);box-shadow:var(--wb-ring)}
+.doc .card .thumb{height:150px;background-color:var(--color-bg-subtle)}
+.doc .card .meta{display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px;border-top:1px solid var(--color-border-default)}
+.doc .card .meta b{font:400 16px/24px var(--font-sans,'Geist'),sans-serif;color:var(--color-text-primary)}
+.doc .card .meta span{font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-tertiary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doc .pager{margin-top:0;padding-top:20px;border-top:1px solid var(--color-border-default)}
+.doc .pager small{font-size:12px;line-height:16px;color:var(--color-text-muted)}
+@media (max-width:960px){.main{padding:24px 16px 64px}.doc .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}}
