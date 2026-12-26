@@ -989,3 +989,8 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
 .doc .pager{margin-top:0;padding-top:20px;border-top:1px solid var(--color-border-default)}
 .doc .pager small{font-size:12px;line-height:16px;color:var(--color-text-muted)}
 @media (max-width:960px){.main{padding:24px 16px 64px}.doc .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}}
+/* iPad (961-1279px): keep the sidebar at its Figma 260px so the Base/Sections tabs and long names fit;
+   nav names stay on one line (ellipsis if ever too long) */
+@media (min-width:961px){.frame{grid-template-columns:260px minmax(0,1fr)}}
+.side .ng a,.side .ns a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.side .ng a>span:not(:first-child),.side .ns a>span{overflow:hidden;text-overflow:ellipsis}
