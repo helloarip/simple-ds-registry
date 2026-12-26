@@ -950,3 +950,5 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
 @media (prefers-reduced-motion:reduce){.ns-body,.ns-body .ng,.ns-h__f{transition:none}}
 /* Figma 377:878 (26 Dec): content is 1280px at most and centred (80px either side on a 1440 screen); the card keeps the full height */
 @media (min-width:961px){.frame{max-width:1280px;margin-inline:auto}}
+/* Figma 377:878: every sidebar section icon (Getting started hand, Base / AI agent / Sections folders) is drawn in color/bg/brand */
+.ns-h__i,.ns-h__i.is-violet,.ns-h__i.is-blue,.ns-h__i.is-green{color:var(--color-bg-brand)}
