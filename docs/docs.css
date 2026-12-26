@@ -952,3 +952,15 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
 @media (min-width:961px){.frame{max-width:1280px;margin-inline:auto}}
 /* Figma 377:878: every sidebar section icon (Getting started hand, Base / AI agent / Sections folders) is drawn in color/bg/brand */
 .ns-h__i,.ns-h__i.is-violet,.ns-h__i.is-blue,.ns-h__i.is-green{color:var(--color-bg-brand)}
+
+/* ===== Dark mode as in Figma 476:360 ("03 · Button - Dark"):
+   the card is bg/hover (#30302E) with bg/subtle preview and bg/default controls;
+   sidebar tabs swap: bg/default track, bg/hover selected pill;
+   header and select icons in text/neutral; group labels #A8A8A8 at 55% ===== */
+.dark .wb.wb--card,[data-theme="dark"] .wb.wb--card{background:var(--color-bg-hover)}
+.dark .side-tabs .pg-tabs--segmented,[data-theme="dark"] .side-tabs .pg-tabs--segmented{background:var(--color-bg-default)}
+.dark .side-tabs .pg-tabs__indicator,[data-theme="dark"] .side-tabs .pg-tabs__indicator{background:var(--color-bg-hover)!important}
+.dark .wb-head .ico,[data-theme="dark"] .wb-head .ico{color:var(--color-text-neutral)}
+.dark .wb-props .pg-select__chevron,[data-theme="dark"] .wb-props .pg-select__chevron,
+.dark .wb-props .pg-dropdown svg,[data-theme="dark"] .wb-props .pg-dropdown svg{color:var(--color-text-neutral)}
+.dark .side .ng-h,[data-theme="dark"] .side .ng-h{color:rgba(168,168,168,.55)}
