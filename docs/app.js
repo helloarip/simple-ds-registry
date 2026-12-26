@@ -581,6 +581,72 @@ function WsToc({ p }) {
   };
   return /* @__PURE__ */ h("nav", { className: "ws-toc", "aria-label": "On this page", ref }, items.map(([id, l]) => /* @__PURE__ */ h("a", { key: id, href: "#" + p.slug, className: "ws-toc__a" + (cur === id ? " is-on" : ""), "aria-current": cur === id ? "true" : void 0, onClick: go(id) }, l)));
 }
+const SHORT = {
+  "input": "A single-line field for text.",
+  "textarea": "A field for several lines of text.",
+  "dropdown": "A field that opens a list of options.",
+  "chip": "A small pill for filters and chosen values.",
+  "checkbox": "A box that turns an option on or off.",
+  "radio": "Pick one option from a short list.",
+  "switch": "A toggle for a setting that applies at once.",
+  "tabs": "Switches between views of the same content.",
+  "banner": "An inline message about the page or a task.",
+  "toast": "A short message that appears after an action.",
+  "tooltip": "A small label that names a control on hover.",
+  "skeleton": "A placeholder that holds the shape of loading content.",
+  "spinner": "A ring that turns while something loads.",
+  "button": "A control that triggers an action.",
+  "search-bar": "A field for searching.",
+  "tool-call": "A row for each tool an agent called.",
+  "table": "Rows of records in sortable columns.",
+  "breadcrumbs": "The path to the current page.",
+  "pagination": "Moves through a long list a page at a time.",
+  "segmented-control": "A pill of two to four options; one is chosen.",
+  "combobox": "A field that filters a list as you type.",
+  "slider": "Pick a number or a range by dragging.",
+  "stepper": "A number field with \u2212 and + buttons.",
+  "rating-control": "Stars for giving a score from 1 to 5.",
+  "editable-text": "Text that turns into a field when clicked.",
+  "file-upload": "A drop zone for picking files.",
+  "floating-action-button": "The main action, floating above the content.",
+  "link": "Underlined text that goes somewhere.",
+  "date-picker": "A field for picking a date or a date range.",
+  "time-picker": "A field for picking a time.",
+  "color-picker": "A panel for picking a colour.",
+  "modal": "A dialog above the page for a short task.",
+  "avatar": "A round picture of a person or agent.",
+  "card": "A panel that groups related content.",
+  "sidebar-item": "One row of the app sidebar.",
+  "accordion": "Sections that open to show their content.",
+  "thinking-state": "Shows what an agent is doing while it thinks.",
+  "thinking-mark": "An animated mark for AI thinking.",
+  "approval-request": "Asks a person to approve an agent's action.",
+  "draft-message": "A message an agent drafted, ready to edit and send.",
+  "streaming-message": "A chat message that streams in word by word.",
+  "agent-run-timeline": "Every step of one agent run.",
+  "agent-handoff": "One agent passing a task to another.",
+  "context-meter": "Shows how full the conversation memory is.",
+  "model-picker": "Choose a model by cost and speed.",
+  "agent-inbox": "Decisions from agents, waiting for a person.",
+  "rolling-number": "A number whose digits roll when it changes.",
+  "composer": "The field for asking an agent something.",
+  "message-actions": "Actions under an agent's answer.",
+  "conversation-header": "The bar above a conversation.",
+  "thought-process": "A link to an agent's reasoning.",
+  "popover": "A floating panel opened from a button.",
+  "menu": "A list of actions opened from a button.",
+  "badge": "A small count or dot on an icon.",
+  "progress-bar": "Shows how far a task has got.",
+  "divider": "A line between groups of content.",
+  "empty-state": "What shows when there is nothing yet.",
+  "drawer": "A panel that slides in from the edge.",
+  "icon-button": "A round button with only an icon.",
+  "text-field": "A single-line field for text.",
+  "select": "A field for picking one option from a list.",
+  "radio-button": "Pick one option from a short list.",
+  "tab": "Switches between views of the same content.",
+  "status-pill": "A small pill that shows a status."
+};
 function DcList({ items, no }) {
   return /* @__PURE__ */ h("ul", { className: "dc-list" + (no ? " is-no" : "") }, items.map((w) => /* @__PURE__ */ h("li", { key: w }, /* @__PURE__ */ h(Svg, { n: no ? "x" : "check" }), w)));
 }
@@ -592,7 +658,7 @@ function DcProps({ iface }) {
 function DocCard({ p, SEQ, idx }) {
   const prev = idx > 0 && SEQ[idx - 1], next = idx < SEQ.length - 1 && SEQ[idx + 1];
   const kb = p.keyboard && p.keyboard.length > 0;
-  return /* @__PURE__ */ h("article", { className: "dc", "aria-label": p.name + " documentation" }, /* @__PURE__ */ h("div", { className: "dc-in" }, /* @__PURE__ */ h("h1", { className: "dc-h1" }, p.name), p.desc && /* @__PURE__ */ h("p", { className: "dc-lede" }, p.desc), /* @__PURE__ */ h("div", { className: "dc-body" }, p.usedIn && /* @__PURE__ */ h("p", { className: "dc-used" }, "Used in ", p.usedIn.map((s, i) => /* @__PURE__ */ h(Fragment, { key: s }, i > 0 && ", ", /* @__PURE__ */ h("a", { href: "#" + s }, pageBy(s).name)))), (p.simple || p.hero) && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "usage", className: "dc-h2 is-lg" }, "Usage"), /* @__PURE__ */ h("p", { className: "dc-p" }, "Add this code to your file, then use the component. First-time setup is on the ", /* @__PURE__ */ h("a", { href: "#installation" }, "Installation"), " page.")), p.when && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "guidance", className: "dc-h2 is-lg" }, "When to use"), /* @__PURE__ */ h("div", { className: "dc-when" }, /* @__PURE__ */ h("p", { className: "dc-cap" }, "Use it for"), /* @__PURE__ */ h(DcList, { items: p.when }), p.whenNot && p.whenNot.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("p", { className: "dc-cap" }, "Not for"), /* @__PURE__ */ h(DcList, { items: p.whenNot, no: true })))), p.props && p.props.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "api", className: "dc-h2" }, "API reference"), /* @__PURE__ */ h("p", { className: "dc-p" }, "Every setting the component accepts. Ones marked ", /* @__PURE__ */ h("span", { className: "dc-req" }, "*"), " are required."), /* @__PURE__ */ h("div", { className: "dc-apis" }, p.props.map((i) => /* @__PURE__ */ h(DcProps, { key: i, iface: i })))), kb && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "keyboard", className: "dc-h2" }, "Keyboard"), /* @__PURE__ */ h("dl", { className: "dc-kb" }, p.keyboard.map(([k, a]) => /* @__PURE__ */ h("div", { key: k }, /* @__PURE__ */ h("dt", null, k.split(" / ").map((x) => /* @__PURE__ */ h("kbd", { key: x, className: "dc-kbd" }, x))), /* @__PURE__ */ h("dd", null, a))))), p.a11y && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "accessibility", className: "dc-h2" }, "Accessibility"), /* @__PURE__ */ h(DcList, { items: p.a11y })), p.motion && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "motion", className: "dc-h2" }, "Motion"), /* @__PURE__ */ h("p", { className: "dc-p" }, p.motion)), p.related && p.related.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "related", className: "dc-h2" }, "Related"), /* @__PURE__ */ h("div", { className: "dc-rel" }, p.related.map((r) => {
+  return /* @__PURE__ */ h("article", { className: "dc", "aria-label": p.name + " documentation" }, /* @__PURE__ */ h("div", { className: "dc-in" }, /* @__PURE__ */ h("h1", { className: "dc-h1" }, p.name), (SHORT[p.slug] || p.desc) && /* @__PURE__ */ h("p", { className: "dc-lede" }, SHORT[p.slug] || p.desc), /* @__PURE__ */ h("div", { className: "dc-body" }, p.usedIn && /* @__PURE__ */ h("p", { className: "dc-used" }, "Used in ", p.usedIn.map((s, i) => /* @__PURE__ */ h(Fragment, { key: s }, i > 0 && ", ", /* @__PURE__ */ h("a", { href: "#" + s }, pageBy(s).name)))), (p.simple || p.hero) && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "usage", className: "dc-h2 is-lg" }, "Usage"), /* @__PURE__ */ h("p", { className: "dc-p" }, "Add this code to your file, then use the component. First-time setup is on the ", /* @__PURE__ */ h("a", { href: "#installation" }, "Installation"), " page.")), p.when && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "guidance", className: "dc-h2 is-lg" }, "When to use"), /* @__PURE__ */ h("div", { className: "dc-when" }, /* @__PURE__ */ h("p", { className: "dc-cap" }, "Use it for"), /* @__PURE__ */ h(DcList, { items: p.when }), p.whenNot && p.whenNot.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("p", { className: "dc-cap" }, "Not for"), /* @__PURE__ */ h(DcList, { items: p.whenNot, no: true })))), p.props && p.props.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "api", className: "dc-h2" }, "API reference"), /* @__PURE__ */ h("p", { className: "dc-p" }, "Every setting the component accepts. Ones marked ", /* @__PURE__ */ h("span", { className: "dc-req" }, "*"), " are required."), /* @__PURE__ */ h("div", { className: "dc-apis" }, p.props.map((i) => /* @__PURE__ */ h(DcProps, { key: i, iface: i })))), kb && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "keyboard", className: "dc-h2" }, "Keyboard"), /* @__PURE__ */ h("dl", { className: "dc-kb" }, p.keyboard.map(([k, a]) => /* @__PURE__ */ h("div", { key: k }, /* @__PURE__ */ h("dt", null, k.split(" / ").map((x) => /* @__PURE__ */ h("kbd", { key: x, className: "dc-kbd" }, x))), /* @__PURE__ */ h("dd", null, a))))), p.a11y && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "accessibility", className: "dc-h2" }, "Accessibility"), /* @__PURE__ */ h(DcList, { items: p.a11y })), p.motion && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "motion", className: "dc-h2" }, "Motion"), /* @__PURE__ */ h("p", { className: "dc-p" }, p.motion)), p.related && p.related.length > 0 && /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("h2", { id: "related", className: "dc-h2" }, "Related"), /* @__PURE__ */ h("div", { className: "dc-rel" }, p.related.map((r) => {
     const q = LIVE.find((x) => x.slug === r);
     return q ? /* @__PURE__ */ h("a", { key: r, className: "dc-chip", href: "#" + r }, q.name) : null;
   }))), /* @__PURE__ */ h("nav", { className: "dc-pager", "aria-label": "Pages" }, prev ? /* @__PURE__ */ h("a", { className: "dc-pg", href: "#" + prev.slug }, /* @__PURE__ */ h("small", null, "Previous"), /* @__PURE__ */ h("span", null, /* @__PURE__ */ h(Svg, { n: "arrow-left" }), prev.name)) : /* @__PURE__ */ h("span", null), next ? /* @__PURE__ */ h("a", { className: "dc-pg is-next", href: "#" + next.slug }, /* @__PURE__ */ h("small", null, "Next"), /* @__PURE__ */ h("span", null, next.name, /* @__PURE__ */ h(Svg, { n: "arrow-right" }))) : /* @__PURE__ */ h("span", null)))));
