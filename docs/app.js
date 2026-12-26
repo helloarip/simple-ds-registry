@@ -18,6 +18,9 @@ const NAV_TOP = [
 const IMPL_GROUPS = D.implGroups.filter((g) => IMPLS.some((p) => p.group === g));
 const pageBy = (s) => LIVE.find((x) => x.slug === s);
 const Svg = ({ n }) => /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.25", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", dangerouslySetInnerHTML: { __html: window.SHELL_ICONS[n] || "" } });
+const FOLD_OPEN = "M5 19H19Q20.7 19 21 17.4L22 12.2Q22.2 11 21 11H8.7Q8 11 7.8 11.6L5 19";
+const FOLD_SHUT = "M5 19H19Q21 19 21 17L21 11Q21 11 21 11H21Q21 11 21 11L21 11";
+const FolderMorph = ({ open }) => /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.25", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: "fold-morph" + (open ? " is-open" : "") }, /* @__PURE__ */ h("path", { vectorEffect: "non-scaling-stroke", d: "M21 11V9Q21 7 19 7H12L9 4H5Q3 4 3 6V17Q3 19 5 19" }), /* @__PURE__ */ h("path", { className: "fold-morph__flap", vectorEffect: "non-scaling-stroke", d: open ? FOLD_OPEN : FOLD_SHUT }));
 function initialTheme() {
   const a = document.documentElement.getAttribute("data-theme");
   if (a === "dark" || a === "light") return a;
@@ -910,7 +913,7 @@ function App() {
         "aria-controls": "nav-body-" + slugify(top),
         onClick: () => setClosed({ ...closed, [tab + top]: !shut })
       },
-      /* @__PURE__ */ h("span", { className: "ns-h__f", "aria-hidden": "true" }, /* @__PURE__ */ h("span", { className: "ns-h__f-shut" }, /* @__PURE__ */ h(Svg, { n: "folder" })), /* @__PURE__ */ h("span", { className: "ns-h__f-open" }, /* @__PURE__ */ h(Svg, { n: "folder-open" }))),
+      /* @__PURE__ */ h("span", { className: "ns-h__f", "aria-hidden": "true" }, /* @__PURE__ */ h(FolderMorph, { open: !shut })),
       top
     ) : /* @__PURE__ */ h("div", { className: "ns-h", id: "nav-" + slugify(top) }, /* @__PURE__ */ h("span", { className: "ns-h__i is-" + tone }, /* @__PURE__ */ h(Svg, { n: icon })), top), /* @__PURE__ */ h("div", { className: "ns-body", id: "nav-body-" + slugify(top), inert: shut ? "" : void 0 }, /* @__PURE__ */ h("div", { className: "ns-body__in" }, subs.map((g, gi) => {
       const items = PAGES.filter((x) => x.group === g && !x.hidden && (tab === "impl" ? x.kind === "impl" : x.kind !== "impl"));

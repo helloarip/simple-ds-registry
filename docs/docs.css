@@ -941,18 +941,10 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
 /* folding feels like a folder: the flap of the open folder tips forward as it opens and folds back as it shuts
    (the two icons cross over), the list unrolls with a spring and its groups drop in one after another;
    shutting is quicker and all at once */
-.ns-h__f{position:relative}
-.ns-h__f>span{position:absolute;inset:0;display:grid;place-items:center;transform-origin:50% 85%;
-  transition:opacity 160ms var(--ease-standard),transform 300ms var(--ease-spring)}
-.ns-h__f-open{opacity:1;transform:none}
-.ns-h__f-shut{opacity:0;transform:scale(.92)}
-.ns.is-shut .ns-h__f-open{opacity:0;transform:perspective(60px) rotateX(38deg) scale(.94)}
-.ns.is-shut .ns-h__f-shut{opacity:1;transform:none}
-.ns-h--btn:active .ns-h__f>span{transition-duration:120ms}
-.ns-h--btn:active .ns-h__f{transform:scale(.92);transition:transform var(--duration-fast) var(--ease-standard)}
 .ns-h__f{transition:transform 260ms var(--ease-spring)}
+.ns-h--btn:active .ns-h__f{transform:scale(.92);transition-duration:var(--duration-fast)}
 .ns-body{transition:grid-template-rows 360ms var(--ease-spring)}
 .ns.is-shut .ns-body{transition-duration:220ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
 .ns-body .ng{transition:opacity 220ms var(--ease-standard),translate 320ms var(--ease-spring);transition-delay:calc(40ms + var(--i,0) * 35ms)}
 .ns.is-shut .ns-body .ng{opacity:0;translate:0 -6px;transition-duration:120ms,160ms;transition-delay:0s}
-@media (prefers-reduced-motion:reduce){.ns-h__f>span,.ns-body,.ns-body .ng,.ns-h__f{transition:none}}
+@media (prefers-reduced-motion:reduce){.ns-body,.ns-body .ng,.ns-h__f{transition:none}}
