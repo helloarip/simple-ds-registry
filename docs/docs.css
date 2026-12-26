@@ -998,3 +998,66 @@ html,body,.ws,.wb,.wb-bar{background:var(--color-bg-muted)}
    clip on the layout frame instead (clip makes no scroll container, so sticky still works) */
 html,body{overflow-x:visible}
 .frame{overflow-x:clip}
+/* ── Figma 377:878 (Dec 27): preview card 610 tall at the top, the write-up in a second card under it; the page scrolls ── */
+.ws{padding:24px 48px 48px}
+@media (min-width:961px){.wb.wb--card{height:610px;min-height:0}}
+.dc{margin-top:12px;padding:8px;border-radius:28px;background:var(--color-bg-default);box-shadow:var(--wb-ring);overflow:clip}
+.dark .dc,[data-theme="dark"] .dc{background:var(--color-bg-hover)}
+.dc-in{padding:24px 32px;border-radius:var(--radius-3xl);background:var(--color-bg-subtle)}
+.dc-h1{margin:0;font:500 20px/28px 'Geist',system-ui,sans-serif;color:var(--color-text-primary);letter-spacing:0;text-wrap:balance}
+.dc-lede{margin:8px 0 0;font-size:16px;line-height:24px;color:var(--color-text-secondary);max-width:none}
+.dc-body{padding-top:28px}
+.dc-used{margin:0;font-size:14px;line-height:20px;color:var(--color-text-tertiary)}
+.dc-used a,.dc-p a{color:var(--color-text-primary);text-decoration:underline;text-underline-offset:3px}
+.dc-p a{color:inherit}
+.dc-h2{margin:0;padding-top:24px;font:500 14px/20px 'Geist',system-ui,sans-serif;letter-spacing:-.14px;color:var(--color-text-primary);scroll-margin-top:24px}
+.dc-h2.is-lg{font-weight:400;font-size:16px;line-height:24px;letter-spacing:-.16px}
+.dc-body>.dc-h2:first-child{padding-top:0}
+.dc-p{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--color-text-tertiary);max-width:none}
+.dc-req{color:var(--color-text-negative)}
+.dc-when{padding-top:12px}
+.dc-cap{margin:0;font-size:14px;line-height:20px;color:var(--color-text-muted)}
+.dc-list{list-style:none;margin:0;padding:6px 0 12px;display:flex;flex-direction:column;gap:4px}
+.dc-body>.dc-list{padding:8px 0 0}
+.dc-list li{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:14px;line-height:20px;color:var(--color-text-neutral)}
+.dc-list li::before{content:none}
+.dc-list svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--color-text-positive);stroke-width:2}
+.dc-list.is-no svg{color:var(--color-text-negative)}
+.dc-apis{display:flex;flex-direction:column;gap:24px;padding-top:16px}
+.dc-api{display:flex;flex-direction:column;gap:12px}
+.dc-api__name{margin:0;font:400 12px/16px 'Geist Mono',ui-monospace,monospace;color:var(--color-text-muted)}
+.dc-tbl{border:1px solid var(--color-border-default);border-radius:var(--radius-lg);overflow:auto;background:none}
+.dc-tbl table{width:100%;border-collapse:collapse;margin:0;font-size:14px}
+.dc-tbl th{height:41px;padding:10px 14px;box-sizing:border-box;background:var(--color-bg-muted);border-bottom:1px solid var(--color-border-default);font:500 13px/20.8px 'Geist',system-ui,sans-serif;color:var(--color-text-tertiary);text-align:left;white-space:nowrap}
+.dc-tbl td{height:66px;padding:12px;box-sizing:border-box;border-bottom:1px solid var(--color-border-default);vertical-align:top;line-height:22.4px;color:var(--color-text-secondary);background:none}
+.dc-tbl th+th,.dc-tbl td+td{border-left:1px solid var(--color-border-default)}
+.dc-tbl tr:last-child td{border-bottom:0}
+.dc-tbl td.p{width:136px;white-space:nowrap}
+.dc-tbl td.df{width:80px}
+.dc-tbl td.ds{width:300px}
+.dc-tbl td.ty code{font:400 13px/20.8px 'Geist Mono',ui-monospace,monospace;color:var(--color-text-info);background:none;border:0;padding:0;white-space:normal;word-break:break-word}
+.dc-code{display:inline-block;padding:0 5px;border:1px solid var(--color-border-default);border-radius:6px;background:var(--color-bg-default);font:500 13px/19px 'Geist Mono',ui-monospace,monospace;color:var(--color-text-primary)}
+.dc-code.is-val{font-weight:400;color:var(--color-text-secondary)}
+.dc-tbl sup{margin-left:2px;color:var(--color-text-negative)}
+.dc-none{color:var(--color-text-muted)}
+.dc-kb{margin:0;padding-top:8px}
+.dc-kb>div{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-border-subtle)}
+.dc-kb dt{display:flex;gap:8px;flex:none}
+.dc-kb dd{flex:1 1 0;min-width:0;margin:0;padding-top:2px;font-size:14px;line-height:20px;color:var(--color-text-tertiary)}
+.dc-kbd{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border:1px solid var(--color-border-info);border-radius:var(--radius-full);background:var(--color-bg-default);font:400 12px/16px 'Geist Mono',ui-monospace,monospace;color:var(--color-text-info);box-shadow:none}
+.dc-rel{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.dc-chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;box-sizing:border-box;border:1px solid var(--color-border-default);border-radius:var(--radius-control);background:var(--color-bg-default);font:500 14px/20px 'Geist',system-ui,sans-serif;color:var(--color-text-secondary);text-decoration:none;transition:background var(--duration-fast,160ms) var(--ease-standard,ease)}
+.dc-chip:hover{background:var(--color-bg-subtle)}
+.dc-pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:24px;padding-top:20px;border-top:1px solid var(--color-border-default)}
+.dc-pg{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-decoration:none;color:var(--color-text-secondary)}
+.dc-pg.is-next{align-items:flex-end;grid-column:2}
+.dc-pg small{font-size:12px;line-height:16px;color:var(--color-text-muted)}
+.dc-pg span{display:inline-flex;align-items:center;gap:2px;font:500 14px/20px 'Geist',system-ui,sans-serif}
+.dc-pg svg{width:16px;height:16px}
+.dc-pg:hover span{color:var(--color-text-primary)}
+@media (max-width:960px){.ws{padding:16px}.dc-in{padding:20px}
+  .dc-tbl table,.dc-tbl tbody,.dc-tbl tr,.dc-tbl td{display:block;width:auto!important;height:auto}
+  .dc-tbl thead{display:none}.dc-tbl tr{padding:8px 0;border-bottom:1px solid var(--color-border-default)}.dc-tbl tr:last-child{border-bottom:0}
+  .dc-tbl td{border:0!important;padding:4px 12px}.dc-tbl td::before{content:attr(data-l);display:block;font-size:12px;color:var(--color-text-muted)}}
+.dc .dc-tbl td code.dc-code{display:inline-block;padding:0 5px;border:1px solid var(--color-border-default);border-radius:6px;background:var(--color-bg-default);font:500 13px/19px 'Geist Mono',ui-monospace,monospace;color:var(--color-text-primary);white-space:nowrap}
+.dc .dc-tbl td code.dc-code.is-val{font-weight:400;color:var(--color-text-secondary)}
