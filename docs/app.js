@@ -866,8 +866,8 @@ function App() {
     const aside = sideRef.current, prev = prevSlug.current;
     prevSlug.current = slug;
     if (!aside || !prev || prev === slug || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const to = aside.querySelector('a[href="#' + slug + '"]'), from = aside.querySelector('a[href="#' + prev + '"]');
-    if (!to || !from) return;
+    const to = aside.querySelector('.ns a[href="#' + slug + '"]'), from = aside.querySelector('.ns a[href="#' + prev + '"]');
+    if (!to || !from || to.closest(".is-shut") || from.closest(".is-shut")) return;
     const ar = aside.getBoundingClientRect(), r1 = from.getBoundingClientRect(), r2 = to.getBoundingClientRect();
     const y1 = r1.top + r1.height / 2, y2 = r2.top + r2.height / 2, dy = y1 - y2;
     if (Math.abs(dy) < 1) return;
