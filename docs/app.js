@@ -353,6 +353,133 @@ function TopTools({ children, afterShape }) {
   const sq = t.shape === "square", dark = t.theme === "dark";
   return /* @__PURE__ */ h("div", { className: "tools" }, /* @__PURE__ */ h(DS.Tooltip, { content: sq ? "Shape: Square" : "Shape: Rounded", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": sq ? "Switch previews to rounded" : "Switch previews to square", "aria-pressed": sq, onClick: () => t.setShape(sq ? "rounded" : "square") }, /* @__PURE__ */ h(Svg, { n: sq ? "square" : "circle" }))), afterShape, /* @__PURE__ */ h(DS.Tooltip, { content: dark ? "Light theme" : "Dark theme", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": dark ? "Switch to light theme" : "Switch to dark theme", onClick: () => t.setTheme(dark ? "light" : "dark") }, /* @__PURE__ */ h(Svg, { n: dark ? "moon" : "sun" }))), children);
 }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const CURSOR_SVG = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 3l14 7.5-6.2 1.6L10 18.5z" fill="#181818" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const PICK = 'button:not([disabled]), input:not([disabled]):not([type=hidden]), textarea:not([disabled]), [role=switch], [role=checkbox], [role=radio], [role=tab], [role=slider], [role=combobox], a[href], [tabindex="0"]';
+function visibleIn(root, sel) {
+  return [...root.querySelectorAll(sel)].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== "hidden" && !el.closest('[inert],[aria-hidden="true"]');
+  });
+}
+function fire(el, type, x, y, extra) {
+  const P = type.startsWith("pointer") && window.PointerEvent ? PointerEvent : MouseEvent;
+  el.dispatchEvent(new P(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: type.endsWith("down") ? 1 : 0, ...extra }));
+}
+function setNativeValue(el, v) {
+  const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+async function playFilm(stage, cancelled) {
+  if (!stage) return;
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cur = document.createElement("div");
+  cur.id = "sim-cursor";
+  cur.className = "sim-cursor";
+  cur.innerHTML = CURSOR_SVG;
+  document.body.appendChild(cur);
+  const noNav = (e) => {
+    const l = e.target.closest && e.target.closest("a[href]");
+    if (l) e.preventDefault();
+  };
+  document.addEventListener("click", noNav, true);
+  try {
+    await filmSteps(stage, cancelled, cur, reduce);
+  } finally {
+    document.removeEventListener("click", noNav, true);
+    cur.remove();
+  }
+}
+async function filmSteps(stage, cancelled, cur, reduce) {
+  const sr = stage.getBoundingClientRect();
+  let cx = sr.right - 40, cy = sr.bottom - 40;
+  const place = (x, y, ms) => {
+    cur.style.transitionDuration = (reduce ? 0 : ms) + "ms";
+    cur.style.transform = `translate(${x}px, ${y}px)`;
+    cx = x;
+    cy = y;
+  };
+  place(cx, cy, 0);
+  await wait(30);
+  cur.classList.add("is-in");
+  await wait(350);
+  const moveTo = async (el) => {
+    const r = el.getBoundingClientRect();
+    const x = r.left + Math.min(r.width / 2, 28 + r.width / 4), y = r.top + r.height / 2;
+    place(x, y, 650);
+    await wait(reduce ? 120 : 700);
+    if (cancelled()) return null;
+    for (const t of ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove", "mousemove"]) fire(el, t, x, y);
+    el.classList.add("is-hover", "sim-hover");
+    return [x, y];
+  };
+  const leave = (el, x, y) => {
+    for (const t of ["pointerout", "pointerleave", "mouseout", "mouseleave"]) fire(el, t, x, y);
+    el.classList.remove("is-hover", "sim-hover");
+  };
+  const click = async (el, x, y) => {
+    cur.classList.add("is-down");
+    fire(el, "pointerdown", x, y);
+    fire(el, "mousedown", x, y);
+    if (el.focus) el.focus({ preventScroll: true });
+    await wait(150);
+    cur.classList.remove("is-down");
+    fire(el, "pointerup", x, y);
+    fire(el, "mouseup", x, y);
+    el.click();
+  };
+  const type = async (el, text) => {
+    setNativeValue(el, "");
+    for (const ch of text) {
+      if (cancelled()) return;
+      setNativeValue(el, el.value + ch);
+      await wait(reduce ? 10 : 70);
+    }
+  };
+  const done = /* @__PURE__ */ new Set();
+  for (let step = 0; step < 3 && !cancelled(); step++) {
+    const els = visibleIn(stage, PICK).filter((e) => !done.has(e) && !e.closest(".sim-skip"));
+    const el = els[0];
+    if (!el) break;
+    done.add(el);
+    const at = await moveTo(el);
+    if (!at) break;
+    await wait(500);
+    if (cancelled()) break;
+    const tag = el.tagName;
+    if (tag === "INPUT" && !/checkbox|radio|range|file|color/.test(el.type) || tag === "TEXTAREA") {
+      await click(el, ...at);
+      const hint = (el.labels && el.labels[0] && el.labels[0].textContent || el.getAttribute("aria-label") || el.placeholder || "").toLowerCase();
+      await type(el, el.type === "search" || /search|find|filter/.test(hint) ? "Invoices" : el.type === "email" || /mail/.test(hint) ? "maya@example.com" : el.type === "number" || /amount|price|qty|seats/.test(hint) ? "24" : /name/.test(hint) ? "Maya Chen" : /password/.test(hint) || el.type === "password" ? "sunrise42" : /message|ask|reply|comment|note|description/.test(hint) || el.tagName === "TEXTAREA" ? "Can you summarise last week?" : "Hello there");
+      await wait(700);
+    } else {
+      await click(el, ...at);
+      await wait(600);
+      const opts = visibleIn(document, "[role=option]:not([aria-disabled=true]), [role=menuitem]:not([aria-disabled=true]), [role=menuitemradio], [role=menuitemcheckbox]").filter((o) => !o.closest(".wb-props, .side, .wb-head"));
+      if (opts.length && !cancelled()) {
+        const o = opts[Math.min(1, opts.length - 1)];
+        const at2 = await moveTo(o);
+        if (!at2) break;
+        await wait(350);
+        await click(o, ...at2);
+        leave(o, ...at2);
+        await wait(700);
+      } else await wait(1400);
+    }
+    leave(el, ...at);
+    if (stage.querySelector("[aria-busy=true]")) {
+      await wait(3200);
+      break;
+    }
+  }
+  if (!cancelled()) {
+    place(sr.right - 40, sr.bottom - 40, 600);
+    await wait(650);
+  }
+  cur.classList.remove("is-in");
+  await wait(220);
+}
 function Workbench({ p, SEQ, idx }) {
   const [view, setView] = useState("preview");
   useEffect(() => {
@@ -455,50 +582,26 @@ ${decl}${code2}`;
     setK(k + 1);
   };
   const [playing, setPlaying] = useState(false);
-  const tour = useRef([]);
-  const buildTour = () => {
-    const base = init(), steps = [];
-    const order = GROUPS.flatMap((g) => ctrls.filter((c) => (c.g || GROUP_OF[c.p] || "State") === g));
-    for (const c of order) {
-      if (c.t === "select") {
-        const opts = c.o.map(([v]) => v).filter((v) => v !== base[c.p]);
-        for (const v of opts) steps.push({ ...base, [c.p]: v });
-        if (opts.length) steps.push(base);
-      } else if (c.t === "switch") {
-        steps.push({ ...base, [c.p]: !base[c.p] });
-        steps.push(base);
-      }
-    }
-    return steps.filter((st, i) => i === 0 || JSON.stringify(st) !== JSON.stringify(steps[i - 1]));
-  };
+  const stageRef = useRef(null);
+  const run = useRef(0);
   const stopPlay = () => {
-    tour.current.forEach(clearTimeout);
-    tour.current = [];
+    run.current++;
     setPlaying(false);
+    const c = document.getElementById("sim-cursor");
+    if (c) c.remove();
   };
   const startPlay = () => {
     stopPlay();
     timers.current.forEach(clearTimeout);
     setPhase("idle");
     setView("preview");
-    const steps = pl ? buildTour() : [];
     setVals(init());
     setK((n) => n + 1);
     setPlaying(true);
-    const gap = window.__playGap || 1100;
-    steps.forEach((st, i) => tour.current.push(setTimeout(() => setVals(st), gap * (i + 1))));
-    const tEnd = gap * (steps.length + 1);
-    if (pl && (pl.demo || pl.demoIcon)) {
-      tour.current.push(setTimeout(() => {
-        setPhase("press");
-      }, tEnd));
-      tour.current.push(setTimeout(() => setPhase("loading"), tEnd + 180));
-      tour.current.push(setTimeout(() => setPhase("done"), tEnd + 1580));
-      tour.current.push(setTimeout(() => {
-        setPhase("idle");
-        setPlaying(false);
-      }, tEnd + 3580));
-    } else tour.current.push(setTimeout(() => setPlaying(false), steps.length ? tEnd : gap * 2));
+    const id = ++run.current;
+    setTimeout(() => playFilm(stageRef.current, () => run.current !== id).then(() => {
+      if (run.current === id) stopPlay();
+    }), 450);
   };
   useEffect(() => stopPlay, [p.slug]);
   const [codeH, setCodeHRaw] = useState(() => {
@@ -548,7 +651,7 @@ ${decl}${code2}`;
   };
   const prev = SEQ && idx > 0 ? SEQ[idx - 1] : null, next = SEQ && idx < SEQ.length - 1 ? SEQ[idx + 1] : null;
   const code = view === "code";
-  const props = pl && /* @__PURE__ */ h("div", { className: "wb-props-wrap" + (panel ? " is-open" : ""), "aria-hidden": !panel, inert: panel ? void 0 : "" }, /* @__PURE__ */ h("div", { className: "wb-props", role: "group", "aria-label": "Props" }, GROUPS.map((g) => {
+  const props = pl && /* @__PURE__ */ h("div", { className: "wb-props-wrap" + (panel ? " is-open" : "") + (playing ? " is-locked" : ""), "aria-hidden": !panel, inert: panel && !playing ? void 0 : "" }, /* @__PURE__ */ h("div", { className: "wb-props", role: "group", "aria-label": "Props", title: playing ? "Stop the film to change the settings" : void 0 }, GROUPS.map((g) => {
     const cs = ctrls.filter((c) => (c.g || GROUP_OF[c.p] || "State") === g);
     if (!cs.length) return null;
     const set = (key, v) => {
@@ -580,11 +683,11 @@ ${decl}${code2}`;
     if (prev) location.hash = prev.slug;
   } }, /* @__PURE__ */ h(Svg, { n: "chevron-left" }))), tip(next ? "Next: " + next.name : "Next", /* @__PURE__ */ h("button", { className: "ico ico--nav", "aria-label": next ? "Next page: " + next.name : "No next page", disabled: !next, onClick: () => {
     if (next) location.hash = next.slug;
-  } }, /* @__PURE__ */ h(Svg, { n: "chevron-right" }))), /* @__PURE__ */ h("h1", { className: "wb-head__t" }, p.name)), /* @__PURE__ */ h(TopTools, { afterShape: tip(code ? "Show preview" : "Show code", /* @__PURE__ */ h("button", { "aria-label": code ? "Show preview" : "Show code", className: "ico ico--toggle", "aria-pressed": code, onClick: () => setView(code ? "preview" : "code") }, /* @__PURE__ */ h(Svg, { n: "code" }))) }, tip(playing ? "Stop" : "Play", /* @__PURE__ */ h("button", { className: "ico" + (playing ? " is-on" : ""), "aria-label": playing ? "Stop playing the preview" : "Play through every option", "aria-pressed": playing, onClick: () => playing ? stopPlay() : startPlay() }, /* @__PURE__ */ h(Svg, { n: playing ? "pause" : "play" }))), tip("Replay", /* @__PURE__ */ h("button", { className: "ico", "aria-label": "Replay the preview", onClick: () => {
+  } }, /* @__PURE__ */ h(Svg, { n: "chevron-right" }))), /* @__PURE__ */ h("h1", { className: "wb-head__t" }, p.name)), /* @__PURE__ */ h(TopTools, { afterShape: tip(code ? "Show preview" : "Show code", /* @__PURE__ */ h("button", { "aria-label": code ? "Show preview" : "Show code", className: "ico ico--toggle", "aria-pressed": code, onClick: () => setView(code ? "preview" : "code") }, /* @__PURE__ */ h(Svg, { n: "code" }))) }, tip(playing ? "Stop" : "Play", /* @__PURE__ */ h("button", { className: "ico" + (playing ? " is-on" : ""), "aria-label": playing ? "Stop the interaction film" : "Play the interaction", "aria-pressed": playing, onClick: () => playing ? stopPlay() : startPlay() }, /* @__PURE__ */ h(Svg, { n: playing ? "pause" : "play" }))), tip("Replay", /* @__PURE__ */ h("button", { className: "ico", "aria-label": "Replay the preview", onClick: () => {
     stopPlay();
     setView("preview");
     reset();
-  } }, /* @__PURE__ */ h(Svg, { n: "refresh" }))), pl && tip(panel ? "Hide controls" : "Show controls", /* @__PURE__ */ h("button", { className: "ico", "aria-label": panel ? "Hide controls" : "Show controls", "aria-pressed": panel, disabled: code, onClick: () => setPanel(!panel) }, /* @__PURE__ */ h(Svg, { n: "layout-sidebar-right" }))))), /* @__PURE__ */ h("div", { className: "wb-main" }, code ? /* @__PURE__ */ h("div", { className: "wb-codecard" }, /* @__PURE__ */ h("div", { className: "wb-codehead" }, /* @__PURE__ */ h("span", { className: "wb-codehead__t" }, /* @__PURE__ */ h(Svg, { n: "code" }), "Code"), /* @__PURE__ */ h("span", { className: "wb-codehead__acts" }, /* @__PURE__ */ h(DS.Button, { size: "sm", variant: "secondary", icon: /* @__PURE__ */ h(DS.Icons.Download, null), onClick: download }, "Download code"), /* @__PURE__ */ h(CopyBtn, { text: full, label: "Copy code" }))), /* @__PURE__ */ h("pre", { className: "wb-code" }, /* @__PURE__ */ h("code", { dangerouslySetInnerHTML: { __html: plainCode(full) } }))) : /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("div", { className: "wb-stage" }, stage), props)));
+  } }, /* @__PURE__ */ h(Svg, { n: "refresh" }))), pl && tip(panel ? "Hide controls" : "Show controls", /* @__PURE__ */ h("button", { className: "ico", "aria-label": panel ? "Hide controls" : "Show controls", "aria-pressed": panel, disabled: code, onClick: () => setPanel(!panel) }, /* @__PURE__ */ h(Svg, { n: "layout-sidebar-right" }))))), /* @__PURE__ */ h("div", { className: "wb-main" }, code ? /* @__PURE__ */ h("div", { className: "wb-codecard" }, /* @__PURE__ */ h("div", { className: "wb-codehead" }, /* @__PURE__ */ h("span", { className: "wb-codehead__t" }, /* @__PURE__ */ h(Svg, { n: "code" }), "Code"), /* @__PURE__ */ h("span", { className: "wb-codehead__acts" }, /* @__PURE__ */ h(DS.Button, { size: "sm", variant: "secondary", icon: /* @__PURE__ */ h(DS.Icons.Download, null), onClick: download }, "Download code"), /* @__PURE__ */ h(CopyBtn, { text: full, label: "Copy code" }))), /* @__PURE__ */ h("pre", { className: "wb-code" }, /* @__PURE__ */ h("code", { dangerouslySetInnerHTML: { __html: plainCode(full) } }))) : /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("div", { className: "wb-stage" + (playing ? " is-film" : ""), ref: stageRef }, stage), props)));
 }
 function Checks({ items, no }) {
   const I = no ? DS.Icons.X : DS.Icons.Check;

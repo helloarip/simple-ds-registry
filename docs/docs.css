@@ -1068,3 +1068,12 @@ html,body{overflow-x:visible}
 .wb--card .wb-stage,.wb--card.has-props .wb-stage,.wb--card:not(.has-props) .wb-stage,.wb--card .wb-codecard{box-shadow:0 0 0 1px var(--color-border-subtle)}
 /* Play: the button stays brand-coloured while the tour runs */
 .wb-head .ico.is-on{color:var(--color-text-brand,var(--color-bg-brand))}
+/* Play film: fake cursor; controls locked while it runs */
+.sim-cursor{position:fixed;left:0;top:0;z-index:9999;width:22px;height:22px;margin:-3px 0 0 -5px;pointer-events:none;opacity:0;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.sim-cursor.is-in{opacity:1}
+.sim-cursor svg{display:block;transition:transform 120ms ease}
+.sim-cursor.is-down svg{transform:scale(.82)}
+.wb-stage.is-film{pointer-events:none}
+.wb-props-wrap.is-locked .wb-props{opacity:.45;cursor:not-allowed;transition:opacity 200ms ease}
+.wb-props-wrap.is-locked .wb-props *{pointer-events:none}
+[role=option].sim-hover,[role=menuitem].sim-hover,[role=menuitemradio].sim-hover,[role=menuitemcheckbox].sim-hover{background:var(--color-bg-hover)}
