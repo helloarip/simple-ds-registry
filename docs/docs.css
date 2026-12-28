@@ -1094,3 +1094,10 @@ html,body{overflow-x:visible}
 .sim-file svg{color:var(--color-text-tertiary);flex:none}
 .sim-cursor.is-drag .sim-file{transform:rotate(-3deg) scale(1.02)}
 .sim-file.is-gone{opacity:0;transform:scale(.8)}
+/* File Upload preview: loading lives in the drop zone while a new file uploads */
+.is-up-loading .pg-upload__zone{position:relative;pointer-events:none}
+.is-up-loading .pg-upload__zone>*{visibility:hidden}
+.is-up-loading .pg-upload__zone::before{content:"";position:absolute;left:50%;top:calc(50% - 14px);width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid var(--color-border-default);border-top-color:var(--color-bg-brand);animation:sds-up-spin 800ms linear infinite}
+.is-up-loading .pg-upload__zone::after{content:"Uploading Payroll-december.csv…";position:absolute;left:0;right:0;top:calc(50% + 14px);text-align:center;font:500 14px/20px 'Geist',system-ui,sans-serif;color:var(--color-text-secondary)}
+@keyframes sds-up-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.is-up-loading .pg-upload__zone::before{animation-duration:2.4s}}

@@ -537,7 +537,7 @@ function Workbench({ p, SEQ, idx }) {
       submit: () => [at(180, "loading"), at(1580, "done"), at(3580, "idle")]
     }[flow]();
   };
-  let full, stage;
+  let full, stage, upBusy = false;
   if (pl) {
     let props2 = playProps(pl, vals);
     if (pl.labels) props2 = { label: pl.labels[vals.icon] || "Action", ...props2 };
@@ -568,11 +568,8 @@ ${one.split("\n").map((l) => "  " + l).join("\n")}
         if (f.status !== "uploading") return f;
         const pr = Math.min(100, (f.progress || 0) + tick * 1.5);
         return pr >= 100 ? { ...f, status: "done", progress: 100 } : { ...f, progress: pr };
-      }), ...extra.map((f) => {
-        if (!f.t0) return f;
-        const pr = Math.min(100, (now - f.t0) / 26);
-        return pr >= 100 ? { ...f, status: "done", progress: 100 } : { ...f, status: "uploading", progress: pr };
-      })];
+      }), ...extra.filter((f) => !f.t0 || now - f.t0 >= 2600).map((f) => f.t0 ? { ...f, status: "done", progress: 100 } : f)];
+      upBusy = extra.some((f) => f.t0 && now - f.t0 < 2600);
       delete liveProps.defaultFiles;
     }
     if ((pl.demo || pl.demoIcon) && !vals.disabled && !vals.loading) {
@@ -592,7 +589,7 @@ ${v.map((x) => "  " + lit(x)).join(",\n")}
     full = `const { ${[.../* @__PURE__ */ new Set([...tip2 ? ["Tooltip"] : [], pl.c, ...[...code2.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]).filter((n) => DS[n] && n !== pl.c)]), ...code2.includes("Icons.") ? ["Icons"] : []].join(", ")} } = window.SimpleDS;
 
 ${decl}${code2}`;
-    stage = /* @__PURE__ */ h("div", { className: "in" + (pl.center ? " is-center" : ""), "data-shape": round ? "rounded" : "square", style: pl.width ? { width: pl.width, maxWidth: "100%" } : null }, pl.frame ? /* @__PURE__ */ h("div", { className: "wb-frame" }, /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps }))) : /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, E ? /* @__PURE__ */ h("div", { className: "wb-each", style: { gap: E.gap } }, E.values.map((v) => /* @__PURE__ */ h(C, { key: v, ...liveProps, ...{ [E.p]: v } }))) : tip2 ? /* @__PURE__ */ h(DS.Tooltip, { content: tip2 }, /* @__PURE__ */ h(C, { ...liveProps })) : kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps })));
+    stage = /* @__PURE__ */ h("div", { className: "in" + (pl.center ? " is-center" : "") + (upBusy ? " is-up-loading" : ""), "data-shape": round ? "rounded" : "square", style: pl.width ? { width: pl.width, maxWidth: "100%" } : null }, pl.frame ? /* @__PURE__ */ h("div", { className: "wb-frame" }, /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps }))) : /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, E ? /* @__PURE__ */ h("div", { className: "wb-each", style: { gap: E.gap } }, E.values.map((v) => /* @__PURE__ */ h(C, { key: v, ...liveProps, ...{ [E.p]: v } }))) : tip2 ? /* @__PURE__ */ h(DS.Tooltip, { content: tip2 }, /* @__PURE__ */ h(C, { ...liveProps })) : kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps })));
   } else {
     const C = ex.C;
     full = fullCode(p.name, ex.code);
