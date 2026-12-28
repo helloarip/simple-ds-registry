@@ -70,11 +70,15 @@ function Dot({ tone, size }: { tone: { fill: string; edge: string }; size: numbe
   return <span aria-hidden className="shrink-0 rounded-full border" style={{ width: size, height: size, background: tone.fill, borderColor: tone.edge }} />
 }
 
-function Rows({ data, format }: { data: ChartDatum[]; format?: ChartProps["format"] }) {
+type HoverProps = { hover: number | null; setHover: (i: number | null) => void }
+const dimmed = (hover: number | null, i: number) => hover != null && hover !== i && "opacity-40"
+
+function Rows({ data, format, hover, setHover }: { data: ChartDatum[]; format?: ChartProps["format"] } & HoverProps) {
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0 pt-2.5">
       {data.map((d, i) => (
-        <li key={d.label} className="flex items-center justify-between gap-3 text-sm leading-5">
+        <li key={d.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}
+          className={cn("flex items-center justify-between gap-3 text-sm leading-5 transition-opacity", dimmed(hover, i))}>
           <span className="flex min-w-0 items-center gap-1.5 text-(--color-text-secondary)"><Dot tone={toneOf(d.tone, i)} size={12} />{d.label}</span>
           <span className="font-medium text-(--color-text-primary)">{format ? format(d.value) : d.value}</span>
         </li>
@@ -85,6 +89,7 @@ function Rows({ data, format }: { data: ChartDatum[]; format?: ChartProps["forma
 
 function Breakdown({ data = [], total, totalLabel = "Total", format }: ChartProps) {
   const shown = useShown()
+  const [hover, setHover] = React.useState<number | null>(null)
   const sum = data.reduce((a, d) => a + (+d.value || 0), 0)
   return (
     <>
@@ -93,18 +98,20 @@ function Breakdown({ data = [], total, totalLabel = "Total", format }: ChartProp
         <p className="m-0 mb-2 text-sm leading-5 text-(--color-text-secondary)">{totalLabel}</p>
         <div role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(", ")} className="flex h-4 gap-0.5 overflow-clip">
           {data.map((d, i) => d.value > 0 && (
-            <span key={d.label} className="h-4 min-w-0 basis-0 rounded-full border transition-[flex-grow] duration-700 ease-(--ease-standard) motion-reduce:transition-none"
+            <span key={d.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}
+              className={cn("h-4 min-w-0 basis-0 rounded-full border transition-[flex-grow,opacity] duration-700 ease-(--ease-standard) motion-reduce:transition-none", dimmed(hover, i))}
               style={{ flexGrow: shown ? d.value : 0.0001, backgroundColor: toneOf(d.tone, i).fill, backgroundImage: HATCH, borderColor: toneOf(d.tone, i).edge, transitionDelay: `${i * 60}ms` }} />
           ))}
         </div>
       </div>
-      <Rows data={data} format={format} />
+      <Rows data={data} format={format} hover={hover} setHover={setHover} />
     </>
   )
 }
 
 function Pie({ data = [], total, totalLabel = "Total", format }: ChartProps) {
   const shown = useShown()
+  const [hover, setHover] = React.useState<number | null>(null)
   const id = React.useId().replace(/:/g, "")
   const sum = data.reduce((a, d) => a + (+d.value || 0), 0) || 1
   const R = 60, r = 38, C = 70, gap = data.length > 1 ? 0.035 : 0
@@ -125,16 +132,16 @@ function Pie({ data = [], total, totalLabel = "Total", format }: ChartProps) {
               at += span
               if (e <= s) return null
               const t = toneOf(d.tone, i)
-              return <g key={d.label}><path d={arc(s, e)} fill={t.fill} stroke={t.edge} /><path d={arc(s, e)} fill={`url(#${id})`} className="pointer-events-none" /></g>
+              return <g key={d.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} className={cn("transition-opacity", dimmed(hover, i))}><path d={arc(s, e)} fill={t.fill} stroke={t.edge} /><path d={arc(s, e)} fill={`url(#${id})`} className="pointer-events-none" /></g>
             })}
           </g>
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="m-0 text-2xl leading-8 font-medium text-(--color-text-primary)">{format ? format(total ?? sum) : total ?? data.reduce((a, d) => a + d.value, 0)}</p>
-          <p className="m-0 text-xs leading-4 text-(--color-text-tertiary)">{totalLabel}</p>
+          <p className="m-0 text-2xl leading-8 font-medium text-(--color-text-primary)">{(() => { const v = hover != null ? data[hover]?.value : total ?? data.reduce((a, d) => a + d.value, 0); return format && v != null ? format(v) : v })()}</p>
+          <p className="m-0 text-xs leading-4 text-(--color-text-tertiary)">{hover != null ? data[hover]?.label : totalLabel}</p>
         </div>
       </div>
-      <Rows data={data} format={format} />
+      <Rows data={data} format={format} hover={hover} setHover={setHover} />
     </>
   )
 }
@@ -207,7 +214,7 @@ function Plot({ kind, labels = [], series = [], max: maxProp, ticks = 5, highlig
       </svg>
       {fv != null && (
         <div aria-live="polite" className="pointer-events-none absolute flex gap-2 rounded-full border border-(--color-border-default) bg-(--color-bg-default) px-2.5 py-[3px] text-xs leading-4 whitespace-nowrap shadow-[var(--shadow-100)] transition-[left,top] duration-200"
-          style={{ left: `${(Math.max(0, hx - 14 - pillW) / W) * 100}%`, top: `${(Math.max(0, hy - 12) / H) * 100}%` }}>
+          style={{ left: `${((hx - 14 - pillW < 0 ? hx + 14 : hx - 14 - pillW) / W) * 100}%`, top: `${(Math.max(0, hy - 12) / H) * 100}%` }}>
           <span className="text-(--color-text-secondary)">{labels[hi]}</span>
           <b className="font-medium text-(--color-text-primary)">{format ? format(fv) : fv}</b>
         </div>

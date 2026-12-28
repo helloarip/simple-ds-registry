@@ -1946,3 +1946,7 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 .pg-chart__pie-big{margin:0;font-size:24px;line-height:32px;font-weight:500;color:var(--color-text-primary)}
 .pg-chart__pie-sub{margin:0;font-size:12px;line-height:16px;color:var(--color-text-tertiary)}
 @media (prefers-reduced-motion:reduce){.pg-chart__seg,.pg-chart__line,.pg-chart__bar,.pg-chart__pie-g,.pg-chart__pill,.pg-chart__point circle{transition:none}}
+
+.pg-chart__seg,.pg-chart__row,.pg-chart__sl{transition-property:flex-grow,opacity;transition-duration:700ms,160ms}
+.pg-chart__row,.pg-chart__sl{transition:opacity 160ms ease}
+.pg-chart__seg.is-dim,.pg-chart__row.is-dim,.pg-chart__sl.is-dim{opacity:.4}

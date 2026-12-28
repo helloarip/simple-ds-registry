@@ -461,6 +461,43 @@ async function filmSteps(stage, cancelled, cur, reduce) {
       await wait(reduce ? 10 : 70);
     }
   };
+  const chartTargets = [...stage.querySelectorAll(".pg-chart__col")];
+  const parts = chartTargets.length ? chartTargets : [...stage.querySelectorAll(".pg-chart__sl, .pg-chart__seg")];
+  if (parts.length) {
+    let prev = null, prevAt = null;
+    for (const el of parts) {
+      if (cancelled()) break;
+      const r = el.getBoundingClientRect();
+      let x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (el.classList.contains("pg-chart__col")) {
+        const s2 = el.ownerSVGElement.getBoundingClientRect();
+        y = s2.top + s2.height * 0.45;
+      }
+      if (el.classList.contains("pg-chart__sl")) {
+        const b = el.getBBox(), sv = el.ownerSVGElement.getBoundingClientRect(), k = sv.width / 140;
+        const ang = Math.atan2(b.y + b.height / 2 - 70, b.x + b.width / 2 - 70);
+        x = sv.left + (70 + 49 * Math.cos(ang)) * k;
+        y = sv.top + (70 + 49 * Math.sin(ang)) * k;
+      }
+      place(x, y, prev ? 420 : 650);
+      await wait(reduce ? 80 : prev ? 440 : 700);
+      if (cancelled()) break;
+      if (prev) leave(prev, ...prevAt);
+      for (const t of ["pointerover", "pointerenter", "mouseover", "pointermove"]) fire(el, t, x, y);
+      prev = el;
+      prevAt = [x, y];
+      await wait(reduce ? 200 : 560);
+    }
+    if (prev && prevAt) leave(prev, ...prevAt);
+    await wait(400);
+    if (!cancelled()) {
+      place(sr.right - 40, sr.bottom - 40, 600);
+      await wait(650);
+    }
+    cur.classList.remove("is-in");
+    await wait(220);
+    return;
+  }
   const done = /* @__PURE__ */ new Set();
   const startOn = new Set(visibleIn(stage, PICK).filter(isActiveCtl));
   let last = null;
@@ -638,7 +675,6 @@ ${decl}${code2}`;
     setView("preview");
     setGone([]);
     setExtra([]);
-    setVals(init());
     setK((n) => n + 1);
     setPlaying(true);
     const id = ++run.current;
