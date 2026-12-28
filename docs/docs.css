@@ -1061,3 +1061,6 @@ html,body{overflow-x:visible}
   .dc-tbl td{border:0!important;padding:4px 12px}.dc-tbl td::before{content:attr(data-l);display:block;font-size:12px;color:var(--color-text-muted)}}
 .dc .dc-tbl td code.dc-code{display:inline-block;padding:0 5px;border:1px solid var(--color-border-default);border-radius:6px;background:var(--color-bg-default);font:500 13px/19px 'Geist Mono',ui-monospace,monospace;color:var(--color-text-primary);white-space:nowrap}
 .dc .dc-tbl td code.dc-code.is-val{font-weight:400;color:var(--color-text-secondary)}
+/* Figma 513:7099 (Dec 28): write-up sits straight on the white card, no inner tinted panel */
+.dc{padding:0}
+.dc-in{padding:24px 32px;border-radius:0;background:none}
