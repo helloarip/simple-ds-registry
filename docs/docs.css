@@ -1064,3 +1064,5 @@ html,body{overflow-x:visible}
 /* Figma 513:7099 (Dec 28): write-up sits straight on the white card, no inner tinted panel */
 .dc{padding:0}
 .dc-in{padding:24px 32px;border-radius:0;background:none}
+/* Preview stage and code view: no drop shadow, only the 1px hairline */
+.wb--card .wb-stage,.wb--card.has-props .wb-stage,.wb--card:not(.has-props) .wb-stage,.wb--card .wb-codecard{box-shadow:0 0 0 1px var(--color-border-subtle)}
