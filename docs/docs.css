@@ -1077,3 +1077,7 @@ html,body{overflow-x:visible}
 .wb-props-wrap.is-locked .wb-props{opacity:.45;cursor:not-allowed;transition:opacity 200ms ease}
 .wb-props-wrap.is-locked .wb-props *{pointer-events:none}
 [role=option].sim-hover,[role=menuitem].sim-hover,[role=menuitemradio].sim-hover,[role=menuitemcheckbox].sim-hover{background:var(--color-bg-hover)}
+/* Figma Pointer (560:5038): 24px box, hand at 3,3; hotspot = fingertip (9.3, 4.4) */
+.sim-cursor{width:24px;height:24px;margin:-4.4px 0 0 -9.3px;filter:none}
+.sim-cursor img{position:absolute;left:3px;top:3px;width:19.15px;height:20.06px;display:block;transform-origin:6px 2px;transition:transform 120ms ease}
+.sim-cursor.is-down img{transform:scale(.86)}

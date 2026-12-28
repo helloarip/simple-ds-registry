@@ -354,7 +354,7 @@ function TopTools({ children, afterShape }) {
   return /* @__PURE__ */ h("div", { className: "tools" }, /* @__PURE__ */ h(DS.Tooltip, { content: sq ? "Shape: Square" : "Shape: Rounded", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": sq ? "Switch previews to rounded" : "Switch previews to square", "aria-pressed": sq, onClick: () => t.setShape(sq ? "rounded" : "square") }, /* @__PURE__ */ h(Svg, { n: sq ? "square" : "circle" }))), afterShape, /* @__PURE__ */ h(DS.Tooltip, { content: dark ? "Light theme" : "Dark theme", side: "bottom" }, /* @__PURE__ */ h("button", { className: "ico", "aria-label": dark ? "Switch to light theme" : "Switch to dark theme", onClick: () => t.setTheme(dark ? "light" : "dark") }, /* @__PURE__ */ h(Svg, { n: dark ? "moon" : "sun" }))), children);
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const CURSOR_SVG = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 3l14 7.5-6.2 1.6L10 18.5z" fill="#181818" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const CURSOR_SVG = '<img src="pointer.svg" width="19.15" height="20.06" alt="" draggable="false">';
 const PICK = 'button:not([disabled]), input:not([disabled]):not([type=hidden]), textarea:not([disabled]), [role=switch], [role=checkbox], [role=radio], [role=tab], [role=slider], [role=combobox], a[href], [tabindex="0"]';
 function visibleIn(root, sel) {
   return [...root.querySelectorAll(sel)].filter((el) => {
