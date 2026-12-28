@@ -2885,7 +2885,8 @@
   }
   /* breakdown: big total, a split bar and one row per part */
   function ChartBreakdown(props) {
-    var data = props.data || [], shown = useChartIn(), hv = window.React.useState(null);
+    /* no entrance animation: the split bar is drawn at its final widths */
+    var data = props.data || [], hv = window.React.useState(null);
     var on = function (i) { return { onPointerEnter: function () { hv[1](i); }, onPointerLeave: function () { hv[1](null); } }; };
     var dim = function (i) { return hv[0] != null && hv[0] !== i ? ' is-dim' : ''; };
     var sum = data.reduce(function (a, d) { return a + (+d.value || 0); }, 0);
@@ -2897,7 +2898,7 @@
         h('div', { className: 'pg-chart__split', role: 'img', 'aria-label': data.map(function (d) { return d.label + ' ' + d.value; }).join(', ') },
           data.map(function (d, i) {
             var t = chartTone(d, i), w = sum ? (d.value / sum) * 100 : 0;
-            return w > 0 ? h('span', Object.assign({ key: d.label, 'data-part': i, className: 'pg-chart__seg pg-chart__hatch' + dim(i) }, on(i), { style: { flexGrow: shown ? d.value : 0.0001, flexBasis: 0, background: t.fill, borderColor: t.edge, transitionDelay: i * 60 + 'ms' } })) : null;
+            return w > 0 ? h('span', Object.assign({ key: d.label, 'data-part': i, className: 'pg-chart__seg pg-chart__hatch' + dim(i) }, on(i), { style: { flexGrow: d.value, flexBasis: 0, background: t.fill, borderColor: t.edge } })) : null;
           }))),
       h('ul', { className: 'pg-chart__rows' }, data.map(function (d, i) {
         return h('li', Object.assign({ key: d.label, 'data-part': i, className: 'pg-chart__row' + dim(i) }, on(i)),

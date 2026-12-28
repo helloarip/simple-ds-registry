@@ -1911,7 +1911,7 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 .pg-chart__big{margin:0;font-size:32px;line-height:40px;font-weight:500;letter-spacing:-.005em;color:var(--color-text-primary)}
 .pg-chart__sub{margin:0 0 8px;font-size:14px;line-height:20px;color:var(--color-text-secondary)}
 .pg-chart__split{display:flex;gap:2px;height:16px;overflow:clip}
-.pg-chart__seg{min-width:0;height:16px;box-sizing:border-box;border:1px solid;border-radius:var(--radius-full);transition:flex-grow 700ms var(--ease-standard,cubic-bezier(.2,0,0,1))}
+.pg-chart__seg{min-width:0;height:16px;box-sizing:border-box;border:1px solid;border-radius:var(--radius-full);transition:opacity 160ms ease}
 .pg-chart__hatch{background-image:repeating-linear-gradient(120deg,rgba(255,255,255,.3) 0 3px,transparent 3px 7.5px)!important;background-blend-mode:normal}
 .pg-chart__rows{list-style:none;margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:12px}
 .pg-chart__row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:14px;line-height:20px}
@@ -1947,6 +1947,5 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 .pg-chart__pie-sub{margin:0;font-size:12px;line-height:16px;color:var(--color-text-tertiary)}
 @media (prefers-reduced-motion:reduce){.pg-chart__seg,.pg-chart__line,.pg-chart__bar,.pg-chart__pie-g,.pg-chart__pill,.pg-chart__point circle{transition:none}}
 
-.pg-chart__seg,.pg-chart__row,.pg-chart__sl{transition-property:flex-grow,opacity;transition-duration:700ms,160ms}
 .pg-chart__row,.pg-chart__sl{transition:opacity 160ms ease}
 .pg-chart__seg.is-dim,.pg-chart__row.is-dim,.pg-chart__sl.is-dim{opacity:.4}

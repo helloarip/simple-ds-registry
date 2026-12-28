@@ -88,7 +88,7 @@ function Rows({ data, format, hover, setHover }: { data: ChartDatum[]; format?: 
 }
 
 function Breakdown({ data = [], total, totalLabel = "Total", format }: ChartProps) {
-  const shown = useShown()
+  /* no entrance animation: the split bar is drawn at its final widths */
   const [hover, setHover] = React.useState<number | null>(null)
   const sum = data.reduce((a, d) => a + (+d.value || 0), 0)
   return (
@@ -99,8 +99,8 @@ function Breakdown({ data = [], total, totalLabel = "Total", format }: ChartProp
         <div role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(", ")} className="flex h-4 gap-0.5 overflow-clip">
           {data.map((d, i) => d.value > 0 && (
             <span key={d.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}
-              className={cn("h-4 min-w-0 basis-0 rounded-full border transition-[flex-grow,opacity] duration-700 ease-(--ease-standard) motion-reduce:transition-none", dimmed(hover, i))}
-              style={{ flexGrow: shown ? d.value : 0.0001, backgroundColor: toneOf(d.tone, i).fill, backgroundImage: HATCH, borderColor: toneOf(d.tone, i).edge, transitionDelay: `${i * 60}ms` }} />
+              className={cn("h-4 min-w-0 basis-0 rounded-full border transition-opacity", dimmed(hover, i))}
+              style={{ flexGrow: d.value, backgroundColor: toneOf(d.tone, i).fill, backgroundImage: HATCH, borderColor: toneOf(d.tone, i).edge }} />
           ))}
         </div>
       </div>
