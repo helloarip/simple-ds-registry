@@ -174,5 +174,9 @@
  "color-picker": {
   "title": "Color Picker",
   "description": "A colour panel with presets, a saturation area, a hue bar and a hex field."
+ },
+ "chart": {
+  "title": "Chart",
+  "description": "A titled card with a breakdown (total, split bar, rows), line, bar or pie chart. Hatched fills, hover marker and value pill; no chart library."
  }
 }

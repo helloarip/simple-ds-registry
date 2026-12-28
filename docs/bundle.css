@@ -1900,3 +1900,49 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 
 /* Button shape (Figma 24:98 Shape=Rounded|Square): Square uses the Radius "Square" values on this button only */
 .pg-btn--square { --radius-control: var(--radius-md); --radius-control-inner: var(--radius-sm); }
+
+/* ---------- Chart (Figma 562:4519) ---------- */
+.pg-chart{display:flex;flex-direction:column;width:360px;max-width:100%;box-sizing:border-box;overflow:clip;isolation:isolate;border:1px solid var(--color-border-subtle);border-radius:var(--radius-3xl);background:var(--color-bg-subtle);box-shadow:var(--shadow-100,0 1px 2px 0 #0a0a0a0a,0 2px 6px -2px #0a0a0a0d);font-family:var(--font-sans,'Geist',system-ui,sans-serif)}
+.pg-chart__title{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:12px 20px;background:var(--color-bg-default);border-bottom:1px solid var(--color-border-subtle)}
+.pg-chart__title h3{flex:1 1 0;min-width:0;margin:0;font-size:18px;line-height:26px;font-weight:500;letter-spacing:0;color:var(--color-text-secondary)}
+.pg-chart__body{position:relative;z-index:1;display:flex;flex-direction:column;gap:20px;padding:20px;background:var(--color-bg-default);border:1px solid var(--color-border-subtle);border-top:0;border-radius:0 0 var(--radius-sm) var(--radius-sm);margin:0 -1px -1px}
+.pg-chart--breakdown .pg-chart__body,.pg-chart--pie .pg-chart__body{gap:12px}
+.pg-chart__total{display:flex;flex-direction:column}
+.pg-chart__big{margin:0;font-size:32px;line-height:40px;font-weight:500;letter-spacing:-.005em;color:var(--color-text-primary)}
+.pg-chart__sub{margin:0 0 8px;font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.pg-chart__split{display:flex;gap:2px;height:16px;overflow:clip}
+.pg-chart__seg{min-width:0;height:16px;box-sizing:border-box;border:1px solid;border-radius:var(--radius-full);transition:flex-grow 700ms var(--ease-standard,cubic-bezier(.2,0,0,1))}
+.pg-chart__hatch{background-image:repeating-linear-gradient(120deg,rgba(255,255,255,.3) 0 3px,transparent 3px 7.5px)!important;background-blend-mode:normal}
+.pg-chart__rows{list-style:none;margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:12px}
+.pg-chart__row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:14px;line-height:20px}
+.pg-chart__row::before{content:none}
+.pg-chart__key{display:flex;align-items:center;gap:6px;min-width:0;color:var(--color-text-secondary)}
+.pg-chart__val{font-weight:500;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.pg-chart__dot{flex:none;box-sizing:border-box;border:1px solid;border-radius:50%}
+.pg-chart__plot{width:312px;max-width:100%}
+.pg-chart__svg{display:block;max-width:100%;height:auto;overflow:visible}
+.pg-chart__rule{stroke:var(--color-bg-muted);stroke-dasharray:2 2}
+.pg-chart__tick{font-size:12px;fill:var(--color-text-muted);font-family:inherit}
+.pg-chart__tick.is-on{fill:var(--color-text-primary)}
+.pg-chart__mark{stroke:var(--color-border-default);stroke-dasharray:1 1}
+.pg-chart__line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 900ms var(--ease-standard,cubic-bezier(.2,0,0,1))}
+.pg-chart__line.is-in{stroke-dashoffset:0}
+.pg-chart__bar{transition:y 600ms var(--ease-standard,cubic-bezier(.2,0,0,1)),height 600ms var(--ease-standard,cubic-bezier(.2,0,0,1)),opacity 160ms ease}
+.pg-chart__barg{transition:opacity 160ms ease}.pg-chart__barg.is-dim{opacity:.45}
+.pg-chart__col{cursor:default}
+.pg-chart__point circle{transition:cx 200ms var(--ease-standard,ease),cy 200ms var(--ease-standard,ease)}
+.pg-chart__mark{transition:x1 200ms ease,x2 200ms ease}
+.pg-chart__pill{position:absolute;display:flex;gap:8px;padding:3px 10px;box-sizing:border-box;border:1px solid var(--color-border-default);border-radius:var(--radius-full);background:var(--color-bg-default);box-shadow:var(--shadow-100,0 1px 2px 0 #0a0a0a0a,0 2px 6px -2px #0a0a0a0d);font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none;transition:left 200ms var(--ease-standard,ease),top 200ms var(--ease-standard,ease)}
+.pg-chart__pill span{color:var(--color-text-secondary)}
+.pg-chart__pill b{font-weight:500;color:var(--color-text-primary)}
+.pg-chart__legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:20px}
+.pg-chart__legend li{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.pg-chart__legend li::before{content:none}
+.pg-chart__pie{position:relative;width:140px;height:140px;align-self:center;margin:4px 0}
+.pg-chart__pie svg{display:block}
+.pg-chart__pie-g{transform-origin:70px 70px;transform:rotate(-90deg) scale(.9);opacity:0;transition:transform 800ms var(--ease-standard,cubic-bezier(.2,0,0,1)),opacity 300ms ease}
+.pg-chart__pie svg.is-in .pg-chart__pie-g{transform:none;opacity:1}
+.pg-chart__pie-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.pg-chart__pie-big{margin:0;font-size:24px;line-height:32px;font-weight:500;color:var(--color-text-primary)}
+.pg-chart__pie-sub{margin:0;font-size:12px;line-height:16px;color:var(--color-text-tertiary)}
+@media (prefers-reduced-motion:reduce){.pg-chart__seg,.pg-chart__line,.pg-chart__bar,.pg-chart__pie-g,.pg-chart__pill,.pg-chart__point circle{transition:none}}

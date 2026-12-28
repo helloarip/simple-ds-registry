@@ -12,8 +12,10 @@ const SOON = PAGES.filter((p) => p.kind === "soon");
 const SIDE_GROUPS = D.groups.filter((g) => PAGES.some((p) => p.group === g && !p.hidden && p.kind !== "impl"));
 const NAV_TOP = [
   ["Getting started", "hand-stop", "violet", ["Getting started"]],
-  ["Base", "components", "blue", SIDE_GROUPS.filter((g) => g !== "Getting started" && g !== "AI agent")],
-  ["AI agent", "robot", "green", ["AI agent"]]
+  ["Base", "components", "blue", SIDE_GROUPS.filter((g) => g !== "Getting started" && g !== "AI agent" && g !== "Charts")],
+  ["AI agent", "robot", "green", ["AI agent"]],
+  /* Content: data display; its one group (Charts) is listed without a sub-heading */
+  ["Content", "components", "violet", SIDE_GROUPS.filter((g) => g === "Charts"), true]
 ].filter((t) => t[3].length);
 const IMPL_GROUPS = D.implGroups.filter((g) => IMPLS.some((p) => p.group === g));
 const pageBy = (s) => LIVE.find((x) => x.slug === s);
@@ -841,7 +843,8 @@ const SHORT = {
   "select": "A field for picking one option from a list.",
   "radio-button": "Round buttons for one choice from a short list.",
   "tab": "Switch between views as a segmented control or line tabs.",
-  "status-pill": "A small pill that shows the state of a task or run."
+  "status-pill": "A small pill that shows the state of a task or run.",
+  "chart": "A titled card with a breakdown, line, bar or pie chart."
 };
 function DcList({ items, no }) {
   return /* @__PURE__ */ h("ul", { className: "dc-list" + (no ? " is-no" : "") }, items.map((w) => /* @__PURE__ */ h("li", { key: w }, /* @__PURE__ */ h(Svg, { n: no ? "x" : "check" }), w)));
@@ -1209,7 +1212,7 @@ function App() {
       onChange: setTab,
       items: [{ value: "components", label: "Base" }, { value: "impl", label: "Sections" }]
     }
-  )), /* @__PURE__ */ h("button", { className: "side-search", onClick: () => setPal(true), "aria-label": "Search components" }, /* @__PURE__ */ h(Svg, { n: "magnifying-glass" }), /* @__PURE__ */ h("span", null, "Search..."), /* @__PURE__ */ h("span", { className: "side-search__k", "aria-hidden": "true" }, /* @__PURE__ */ h("kbd", null, "\u2318"), /* @__PURE__ */ h("kbd", null, "K"))), (tab === "impl" ? [["Sections", "components", "blue", IMPL_GROUPS]] : NAV_TOP).map(([top, icon, tone, subs]) => {
+  )), /* @__PURE__ */ h("button", { className: "side-search", onClick: () => setPal(true), "aria-label": "Search components" }, /* @__PURE__ */ h(Svg, { n: "magnifying-glass" }), /* @__PURE__ */ h("span", null, "Search..."), /* @__PURE__ */ h("span", { className: "side-search__k", "aria-hidden": "true" }, /* @__PURE__ */ h("kbd", null, "\u2318"), /* @__PURE__ */ h("kbd", null, "K"))), (tab === "impl" ? [["Sections", "components", "blue", IMPL_GROUPS]] : NAV_TOP).map(([top, icon, tone, subs, flat]) => {
     const fold = top !== "Getting started";
     const shut = fold && !!closed[tab + top];
     return /* @__PURE__ */ h("div", { key: tab + top, className: "ns" + (fold ? " ns--fold" : "") + (shut ? " is-shut" : ""), role: "group", "aria-labelledby": "nav-" + slugify(top) }, fold ? /* @__PURE__ */ h(
@@ -1226,7 +1229,7 @@ function App() {
       top
     ) : /* @__PURE__ */ h("div", { className: "ns-h", id: "nav-" + slugify(top) }, /* @__PURE__ */ h("span", { className: "ns-h__i is-" + tone }, /* @__PURE__ */ h(Svg, { n: icon })), top), /* @__PURE__ */ h("div", { className: "ns-body", id: "nav-body-" + slugify(top), inert: shut ? "" : void 0 }, /* @__PURE__ */ h("div", { className: "ns-body__in" }, subs.map((g, gi) => {
       const items = PAGES.filter((x) => x.group === g && !x.hidden && (tab === "impl" ? x.kind === "impl" : x.kind !== "impl"));
-      const sub = subs.length > 1 || g !== top;
+      const sub = !flat && (subs.length > 1 || g !== top);
       return /* @__PURE__ */ h("div", { key: g, className: "ng", style: { "--i": Math.min(gi, 6) }, role: sub ? "group" : void 0, "aria-label": sub ? g : void 0 }, sub && /* @__PURE__ */ h("div", { className: "ng-h" }, g), items.map((x) => x.kind === "soon" ? /* @__PURE__ */ h("span", { key: x.slug, className: "soon", "aria-disabled": "true" }, x.name, /* @__PURE__ */ h("em", null, "Soon")) : /* @__PURE__ */ h("a", { key: x.slug, href: "#" + x.slug, "aria-current": x.slug === slug ? "page" : void 0 }, x.name)));
     }))));
   })), p.kind === "doc" ? /* @__PURE__ */ h("div", { className: "main" }, /* @__PURE__ */ h("div", { className: "doc-bar" }, /* @__PURE__ */ h(TopTools, null)), /* @__PURE__ */ h("article", { className: "doc", key: slug }, /* @__PURE__ */ h("h1", null, p.name), /* @__PURE__ */ h("p", { className: "lede" }, p.desc), p.slug === "introduction" ? /* @__PURE__ */ h(IntroPage, null) : /* @__PURE__ */ h(InstallPage, null), /* @__PURE__ */ h("nav", { className: "pager", "aria-label": "Pages" }, idx > 0 && /* @__PURE__ */ h("a", { href: "#" + SEQ[idx - 1].slug }, /* @__PURE__ */ h("small", null, "Previous"), /* @__PURE__ */ h("b", null, SEQ[idx - 1].name)), idx < SEQ.length - 1 && /* @__PURE__ */ h("a", { className: "nx", href: "#" + SEQ[idx + 1].slug }, /* @__PURE__ */ h("small", null, "Next"), /* @__PURE__ */ h("b", null, SEQ[idx + 1].name))))) : /* @__PURE__ */ h(Workspace, { p, SEQ, idx, key: slug })), /* @__PURE__ */ h(DS.Toaster, { position: "bottom-end" }), pal && /* @__PURE__ */ h(Palette, { onClose: () => setPal(false) })));

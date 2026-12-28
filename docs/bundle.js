@@ -2850,7 +2850,172 @@
       ext ? h('span', { className: 'pg-sr-only' }, ' (opens in a new tab)') : null);
   }
 
-  window.SimpleDS = { Button: Button, IconButton: IconButton, FloatingActionButton: FloatingActionButton, Link: Link, StatusPill: StatusPill, Input: Input, Textarea: Textarea, Dropdown: Dropdown, Combobox: Combobox, DatePicker: DatePicker, TimePicker: TimePicker, ColorPicker: ColorPicker, Slider: Slider, Stepper: Stepper, Rating: Rating, EditableText: EditableText, FileUpload: FileUpload, FileMark: FileMark, Chip: Chip, Tabs: Tabs, Checkbox: Checkbox, Radio: Radio, RadioGroup: RadioGroup, Switch: Switch, Banner: Banner, Alert: Banner, AlertMark: AlertMark, Toast: Toast, Toaster: Toaster, toast: toast, Tooltip: Tooltip, Skeleton: Skeleton, Spinner: Spinner, Modal: Modal, Card: Card, Avatar: Avatar, AvatarGroup: AvatarGroup, Table: Table, Pagination: Pagination, SidebarSection: SidebarSection, SidebarItem: SidebarItem, Breadcrumb: Breadcrumb, Accordion: Accordion, AccordionItem: AccordionItem, Popover: Popover, Menu: Menu, Badge: Badge, ProgressBar: ProgressBar, Divider: Divider, EmptyState: EmptyState, Drawer: Drawer, Composer: Composer, MessageActions: MessageActions, ConversationHeader: ConversationHeader, ThoughtProcess: ThoughtProcess, ThinkingState: ThinkingState, ToolCall: ToolCall, ApprovalRequest: ApprovalRequest, DraftMessage: DraftMessage, StreamingMessage: StreamingMessage, AgentRunTimeline: AgentRunTimeline, AgentHandoff: AgentHandoff, ContextMeter: ContextMeter, ModelPicker: ModelPicker, AgentInbox: AgentInbox, AgentBadge: AgentBadge, ThinkingMark: ThinkingMark, RollingNumber: RollingNumber, Icons: Icons };
+
+  /* ---------- Chart (Figma 562:4519): a titled card with a breakdown bar, line, bar or pie chart ----------
+     Colours come in pairs (a 400 fill with a 500 edge), so a series reads on white and in dark mode.
+     Breakdown, bar and pie fills carry the Figma hatch: thin white stripes at 30%. */
+  var CHART_TONES = {
+    blue: { fill: 'var(--blue-400)', edge: 'var(--blue-500)', halo: 'var(--blue-100)' },
+    violet: { fill: 'var(--violet-400)', edge: 'var(--violet-500)', halo: 'var(--violet-100)' },
+    lavender: { fill: 'var(--violet-100)', edge: 'var(--violet-200)', halo: 'var(--violet-50)' },
+    sky: { fill: 'var(--blue-200)', edge: 'var(--blue-300)', halo: 'var(--blue-50)' },
+    neutral: { fill: 'var(--neutral-200)', edge: 'var(--neutral-300)', halo: 'var(--neutral-100)' }
+  };
+  var CHART_ORDER = ['blue', 'violet', 'lavender', 'sky', 'neutral'];
+  function chartTone(item, i) { return CHART_TONES[item && item.tone] || CHART_TONES[CHART_ORDER[i % CHART_ORDER.length]]; }
+  function niceMax(v) {
+    if (v <= 0) return 4;
+    var steps = [1, 2, 2.5, 5, 10], mag = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
+    for (var i = 0; i < steps.length; i++) { var m = steps[i] * mag; if (m * 5 >= v) return m * 5; }
+    return 10 * mag * 5;
+  }
+  function useChartIn() {
+    var R = window.React, s = R.useState(false);
+    R.useEffect(function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { s[1](true); return undefined; }
+      var r = requestAnimationFrame(function () { requestAnimationFrame(function () { s[1](true); }); });
+      return function () { cancelAnimationFrame(r); };
+    }, []);
+    return s[0];
+  }
+  function ChartKey(props) {
+    var t = props.tone;
+    return h('span', { className: 'pg-chart__dot', style: { width: props.size, height: props.size, background: t.fill, borderColor: t.edge }, 'aria-hidden': true });
+  }
+  /* breakdown: big total, a split bar and one row per part */
+  function ChartBreakdown(props) {
+    var data = props.data || [], shown = useChartIn();
+    var sum = data.reduce(function (a, d) { return a + (+d.value || 0); }, 0);
+    var total = props.total != null ? props.total : sum;
+    return h(window.React.Fragment, null,
+      h('div', { className: 'pg-chart__total' },
+        h('p', { className: 'pg-chart__big' }, props.format ? props.format(total) : total),
+        h('p', { className: 'pg-chart__sub' }, props.totalLabel || 'Total'),
+        h('div', { className: 'pg-chart__split', role: 'img', 'aria-label': data.map(function (d) { return d.label + ' ' + d.value; }).join(', ') },
+          data.map(function (d, i) {
+            var t = chartTone(d, i), w = sum ? (d.value / sum) * 100 : 0;
+            return w > 0 ? h('span', { key: d.label, className: 'pg-chart__seg pg-chart__hatch', style: { flexGrow: shown ? d.value : 0.0001, flexBasis: 0, background: t.fill, borderColor: t.edge, transitionDelay: i * 60 + 'ms' } }) : null;
+          }))),
+      h('ul', { className: 'pg-chart__rows' }, data.map(function (d, i) {
+        return h('li', { key: d.label, className: 'pg-chart__row' },
+          h('span', { className: 'pg-chart__key' }, h(ChartKey, { tone: chartTone(d, i), size: 12 }), d.label),
+          h('span', { className: 'pg-chart__val' }, props.format ? props.format(d.value) : d.value));
+      })));
+  }
+  /* pie: a donut with the total in the middle and the same rows as breakdown */
+  function ChartPie(props) {
+    var data = props.data || [], shown = useChartIn();
+    var sum = data.reduce(function (a, d) { return a + (+d.value || 0); }, 0) || 1;
+    var total = props.total != null ? props.total : data.reduce(function (a, d) { return a + (+d.value || 0); }, 0);
+    var R = 60, r = 38, C = 70, gap = data.length > 1 ? 0.035 : 0, a0 = -Math.PI / 2;
+    var arc = function (s, e) {
+      var p = function (rad, ang) { return (C + rad * Math.cos(ang)).toFixed(2) + ' ' + (C + rad * Math.sin(ang)).toFixed(2); };
+      var big = e - s > Math.PI ? 1 : 0;
+      return 'M' + p(R, s) + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + p(R, e) + 'L' + p(r, e) + 'A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + p(r, s) + 'Z';
+    };
+    var uid = window.React.useMemo(function () { idSeq += 1; return 'pg-hatch-' + idSeq; }, []);
+    var at = a0, segs = data.map(function (d, i) {
+      var span = (d.value / sum) * Math.PI * 2, s = at + gap / 2, e = at + span - gap / 2; at += span;
+      return e > s ? h('g', { key: d.label }, h('path', { d: arc(s, e), fill: chartTone(d, i).fill, stroke: chartTone(d, i).edge, strokeWidth: 1, className: 'pg-chart__slice' }),
+        h('path', { d: arc(s, e), fill: 'url(#' + uid + ')', style: { pointerEvents: 'none' } })) : null;
+    });
+    return h(window.React.Fragment, null,
+      h('div', { className: 'pg-chart__pie' },
+        h('svg', { width: 140, height: 140, viewBox: '0 0 140 140', role: 'img', 'aria-label': data.map(function (d) { return d.label + ' ' + d.value; }).join(', '), className: shown ? 'is-in' : '' },
+          h('defs', null, h('pattern', { id: uid, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, h('rect', { width: 2.4, height: 6, fill: 'rgba(255,255,255,.3)' }))),
+          h('g', { className: 'pg-chart__pie-g' }, segs)),
+        h('div', { className: 'pg-chart__pie-mid' },
+          h('p', { className: 'pg-chart__pie-big' }, props.format ? props.format(total) : total),
+          h('p', { className: 'pg-chart__pie-sub' }, props.totalLabel || 'Total'))),
+      h('ul', { className: 'pg-chart__rows' }, data.map(function (d, i) {
+        return h('li', { key: d.label, className: 'pg-chart__row' },
+          h('span', { className: 'pg-chart__key' }, h(ChartKey, { tone: chartTone(d, i), size: 12 }), d.label),
+          h('span', { className: 'pg-chart__val' }, props.format ? props.format(d.value) : d.value));
+      })));
+  }
+  /* line and bar share the plot: y labels and dashed rules on the left, day labels under it,
+     a dashed marker on the highlighted column with a value pill; hover or focus moves it */
+  function ChartPlot(props) {
+    var R = window.React, kind = props.kind;
+    var labels = props.labels || [], series = props.series || [], n = labels.length;
+    var all = []; series.forEach(function (s) { (s.values || []).forEach(function (v) { all.push(+v || 0); }); });
+    var max = props.max || niceMax(Math.max.apply(null, all.concat([0])));
+    var ticks = props.ticks || 5, W = 312, H = 176, top = 8, bottom = 148, x0 = 22, x1 = 310;
+    var px0 = 36, px1 = 296;
+    var X = function (i) { return n <= 1 ? (px0 + px1) / 2 : px0 + ((px1 - px0) * i) / (n - 1); };
+    var Y = function (v) { return bottom - ((bottom - top) * Math.min(v, max)) / max; };
+    var dflt = props.highlight != null ? props.highlight : n - 1;
+    var hv = R.useState(null), hi = hv[0] != null ? hv[0] : dflt;
+    var shown = useChartIn();
+    var hatchId = R.useMemo(function () { idSeq += 1; return 'pg-hatch-' + idSeq; }, []);
+    var focus = props.focusSeries != null ? props.focusSeries : series.length - 1;
+    var fs = series[focus] || series[0] || { values: [] };
+    var fv = (fs.values || [])[hi];
+    var pillText = props.pillLabel ? props.pillLabel(hi) : labels[hi];
+    var grid = [];
+    for (var t = 0; t <= ticks; t++) {
+      var v = (max / ticks) * t, y = Y(v);
+      grid.push(h('line', { key: 'g' + t, x1: x0, x2: x1, y1: y + 0.5, y2: y + 0.5, className: 'pg-chart__rule' }));
+      grid.push(h('text', { key: 't' + t, x: 16, y: y + 4, textAnchor: 'end', className: 'pg-chart__tick' }, props.formatTick ? props.formatTick(v) : +v.toFixed(2)));
+    }
+    var xs = labels.map(function (l, i) { return h('text', { key: 'x' + i, x: X(i), y: 170, textAnchor: 'middle', className: cx('pg-chart__tick', i === hi && 'is-on') }, l); });
+    var marks;
+    if (kind === 'bar') {
+      var k = series.length || 1, bw = 8, bg = 2, gw = k * bw + (k - 1) * bg;
+      marks = series.map(function (s, si) {
+        var tn = chartTone(s, si);
+        return h('g', { key: s.name || si }, (s.values || []).map(function (v, i) {
+          var x = X(i) - gw / 2 + si * (bw + bg), y = Y(+v || 0), hgt = Math.max(0, bottom - y);
+          var geo = { x: x + 0.5, y: shown ? y + 0.5 : bottom, width: bw - 1, height: shown ? Math.max(0, hgt - 0.5) : 0, rx: (bw - 1) / 2, style: { transitionDelay: i * 40 + 'ms' } };
+          return h('g', { key: i, className: cx('pg-chart__barg', i !== hi && hv[0] != null && 'is-dim') },
+            h('rect', Object.assign({ fill: tn.fill, stroke: tn.edge, strokeWidth: 1, className: 'pg-chart__bar' }, geo)),
+            h('rect', Object.assign({ fill: 'url(#' + hatchId + ')', className: 'pg-chart__bar', style: Object.assign({ pointerEvents: 'none' }, geo.style) }, { x: geo.x, y: geo.y, width: geo.width, height: geo.height, rx: geo.rx })));
+        }));
+      });
+    } else {
+      marks = series.map(function (s, si) {
+        var tn = chartTone(s, si);
+        var d = (s.values || []).map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(2) + ' ' + Y(+v || 0).toFixed(2); }).join('');
+        return h('path', { key: s.name || si, d: d, fill: 'none', stroke: tn.fill, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', pathLength: 1, className: cx('pg-chart__line', shown && 'is-in'), style: { transitionDelay: si * 120 + 'ms' } });
+      });
+    }
+    var hx = X(hi), hy = fv != null ? Y(+fv || 0) : top, ftone = chartTone(fs, focus);
+    var pillW = 16 + (String(pillText).length * 6.2) + 8 + String(fv).length * 7;
+    var pillX = Math.max(0, hx - 10 - pillW - 4), pillY = Math.max(0, hy - 12);
+    var cols = labels.map(function (l, i) {
+      var cw = n > 1 ? (px1 - px0) / (n - 1) : px1 - px0;
+      return h('rect', { key: 'c' + i, x: X(i) - cw / 2, y: 0, width: cw, height: H, fill: 'transparent', className: 'pg-chart__col',
+        onPointerEnter: function () { hv[1](i); }, onPointerLeave: function () { hv[1](null); } });
+    });
+    return h('div', { className: 'pg-chart__plot', style: { position: 'relative' } },
+      h('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, className: 'pg-chart__svg', role: 'img',
+        'aria-label': series.map(function (s) { return s.name + ': ' + labels.map(function (l, i) { return l + ' ' + (s.values || [])[i]; }).join(', '); }).join('. ') },
+        h('defs', null, h('pattern', { id: hatchId, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, h('rect', { width: 2.4, height: 6, fill: 'rgba(255,255,255,.3)' }))),
+        grid, xs,
+        h('line', { x1: hx + 0.5, x2: hx + 0.5, y1: top, y2: bottom + 1, className: 'pg-chart__mark' }),
+        marks,
+        kind !== 'bar' && fv != null ? h('g', { className: 'pg-chart__point' },
+          h('circle', { cx: hx, cy: hy, r: 10, fill: ftone.halo }),
+          h('circle', { cx: hx, cy: hy, r: 4.5, fill: 'var(--color-bg-default)', stroke: ftone.edge, strokeWidth: 3 })) : null,
+        cols),
+      fv != null ? h('div', { className: 'pg-chart__pill', 'aria-live': 'polite', style: { left: (pillX / W) * 100 + '%', top: (pillY / H) * 100 + '%' } },
+        h('span', null, pillText), h('b', null, props.format ? props.format(fv) : fv)) : null);
+  }
+  function Chart(props) {
+    var type = props.type || 'breakdown';
+    var legend = (type === 'line' || type === 'bar') && props.legend !== false && (props.series || []).length > 0;
+    var body = type === 'line' || type === 'bar' ? h(ChartPlot, Object.assign({}, props, { kind: type }))
+      : type === 'pie' ? h(ChartPie, props) : h(ChartBreakdown, props);
+    return h('section', { className: cx('pg-chart', 'pg-chart--' + type, props.className), style: props.width ? { width: props.width } : null, 'aria-label': props.title || undefined },
+      props.title ? h('header', { className: 'pg-chart__title' }, h('h3', null, props.title), props.action || null) : null,
+      h('div', { className: 'pg-chart__body' }, body,
+        legend ? h('ul', { className: 'pg-chart__legend' }, props.series.map(function (s, i) {
+          return h('li', { key: s.name || i }, h(ChartKey, { tone: chartTone(s, i), size: 8 }), s.name);
+        })) : null));
+  }
+
+  window.SimpleDS = { Button: Button, IconButton: IconButton, FloatingActionButton: FloatingActionButton, Link: Link, StatusPill: StatusPill, Input: Input, Textarea: Textarea, Dropdown: Dropdown, Combobox: Combobox, DatePicker: DatePicker, TimePicker: TimePicker, ColorPicker: ColorPicker, Slider: Slider, Stepper: Stepper, Rating: Rating, EditableText: EditableText, FileUpload: FileUpload, FileMark: FileMark, Chip: Chip, Tabs: Tabs, Checkbox: Checkbox, Radio: Radio, RadioGroup: RadioGroup, Switch: Switch, Banner: Banner, Alert: Banner, AlertMark: AlertMark, Toast: Toast, Toaster: Toaster, toast: toast, Tooltip: Tooltip, Skeleton: Skeleton, Spinner: Spinner, Modal: Modal, Card: Card, Avatar: Avatar, AvatarGroup: AvatarGroup, Table: Table, Pagination: Pagination, SidebarSection: SidebarSection, SidebarItem: SidebarItem, Breadcrumb: Breadcrumb, Accordion: Accordion, AccordionItem: AccordionItem, Popover: Popover, Menu: Menu, Badge: Badge, ProgressBar: ProgressBar, Divider: Divider, EmptyState: EmptyState, Drawer: Drawer, Composer: Composer, MessageActions: MessageActions, ConversationHeader: ConversationHeader, ThoughtProcess: ThoughtProcess, ThinkingState: ThinkingState, ToolCall: ToolCall, ApprovalRequest: ApprovalRequest, DraftMessage: DraftMessage, StreamingMessage: StreamingMessage, AgentRunTimeline: AgentRunTimeline, AgentHandoff: AgentHandoff, ContextMeter: ContextMeter, ModelPicker: ModelPicker, AgentInbox: AgentInbox, AgentBadge: AgentBadge, ThinkingMark: ThinkingMark, RollingNumber: RollingNumber, Chart: Chart, Icons: Icons };
   /* older name, kept so existing code keeps working */
   window.PlaygroundDS = window.SimpleDS;
 })();

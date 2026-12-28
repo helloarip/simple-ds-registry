@@ -424,6 +424,23 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "A titled card with a breakdown (total, split bar, rows), line, bar or pie chart. Hatched fills, hover marker and value pill; no chart library.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",
+        "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/simple/ui/chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
