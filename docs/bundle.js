@@ -2906,33 +2906,45 @@
           h('span', { className: 'pg-chart__val' }, props.format ? props.format(d.value) : d.value));
       })));
   }
-  /* pie: a donut with the total in the middle and the same rows as breakdown */
+  /* pie (Figma 563:505): a donut of solid fills with a 2px inner edge, the total alone in the middle,
+     and a dark tooltip naming the part on hover (tap on touch); rows as in breakdown */
   function ChartPie(props) {
-    var data = props.data || [], shown = useChartIn(), hv = window.React.useState(null);
-    var on = function (i) { return { onPointerEnter: function () { hv[1](i); }, onPointerLeave: function () { hv[1](null); } }; };
-    var dim = function (i) { return hv[0] != null && hv[0] !== i ? ' is-dim' : ''; };
+    var R0 = window.React, data = props.data || [], shown = useChartIn(), hv = R0.useState(null), pin = R0.useState(null);
+    var cur = hv[0] != null ? hv[0] : pin[0];
+    var on = function (i) { return {
+      onPointerEnter: function (e) { if (e.pointerType !== 'touch') hv[1](i); },
+      onPointerLeave: function () { hv[1](null); },
+      onClick: function () { pin[1](pin[0] === i ? null : i); } }; };
+    /* Figma shows the other parts at full colour while one is hovered: only the tooltip changes */
+    var dim = function () { return ''; };
     var sum = data.reduce(function (a, d) { return a + (+d.value || 0); }, 0) || 1;
     var total = props.total != null ? props.total : data.reduce(function (a, d) { return a + (+d.value || 0); }, 0);
     var R = 60, r = 38, C = 70, gap = data.length > 1 ? 0.035 : 0, a0 = -Math.PI / 2;
+    var P = function (rad, ang) { return [C + rad * Math.cos(ang), C + rad * Math.sin(ang)]; };
     var arc = function (s, e) {
-      var p = function (rad, ang) { return (C + rad * Math.cos(ang)).toFixed(2) + ' ' + (C + rad * Math.sin(ang)).toFixed(2); };
+      var p = function (rad, ang) { var q = P(rad, ang); return q[0].toFixed(2) + ' ' + q[1].toFixed(2); };
       var big = e - s > Math.PI ? 1 : 0;
       return 'M' + p(R, s) + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + p(R, e) + 'L' + p(r, e) + 'A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + p(r, s) + 'Z';
     };
-    var uid = window.React.useMemo(function () { idSeq += 1; return 'pg-hatch-' + idSeq; }, []);
+    var uid = R0.useMemo(function () { idSeq += 1; return 'pg-pie-' + idSeq; }, []);
+    var mids = [];
     var at = a0, segs = data.map(function (d, i) {
       var span = (d.value / sum) * Math.PI * 2, s = at + gap / 2, e = at + span - gap / 2; at += span;
-      return e > s ? h('g', Object.assign({ key: d.label, 'data-part': i, className: 'pg-chart__sl' + dim(i) }, on(i)), h('path', { d: arc(s, e), fill: chartTone(d, i).fill, stroke: chartTone(d, i).edge, strokeWidth: 1, className: 'pg-chart__slice' }),
-        h('path', { d: arc(s, e), fill: 'url(#' + uid + ')', style: { pointerEvents: 'none' } })) : null;
+      mids[i] = P(R, (s + e) / 2);
+      if (!(e > s)) return null;
+      var t = chartTone(d, i), dd = arc(s, e);
+      return h('g', Object.assign({ key: d.label, 'data-part': i, className: 'pg-chart__sl' + dim(i) }, on(i)),
+        h('clipPath', { id: uid + '-' + i }, h('path', { d: dd })),
+        h('path', { d: dd, fill: t.fill, stroke: t.edge, strokeWidth: 2, clipPath: 'url(#' + uid + '-' + i + ')', className: 'pg-chart__slice' }));
     });
-    return h(window.React.Fragment, null,
+    var tip = cur != null && data[cur] && mids[cur] ? mids[cur] : null;
+    return h(R0.Fragment, null,
       h('div', { className: 'pg-chart__pie' },
-        h('svg', { width: 140, height: 140, viewBox: '0 0 140 140', role: 'img', 'aria-label': data.map(function (d) { return d.label + ' ' + d.value; }).join(', '), className: shown ? 'is-in' : '' },
-          h('defs', null, h('pattern', { id: uid, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, h('rect', { width: 2.4, height: 6, fill: 'rgba(255,255,255,.3)' }))),
+        h('svg', { width: 140, height: 140, viewBox: '0 0 140 140', role: 'img', 'aria-label': (props.totalLabel ? props.totalLabel + ' ' + total + ': ' : '') + data.map(function (d) { return d.label + ' ' + d.value; }).join(', '), className: shown ? 'is-in' : '' },
           h('g', { className: 'pg-chart__pie-g' }, segs)),
         h('div', { className: 'pg-chart__pie-mid' },
-          h('p', { className: 'pg-chart__pie-big' }, (function (v) { return props.format ? props.format(v) : v; })(hv[0] != null && data[hv[0]] ? data[hv[0]].value : total)),
-          h('p', { className: 'pg-chart__pie-sub' }, hv[0] != null && data[hv[0]] ? data[hv[0]].label : props.totalLabel || 'Total'))),
+          h('p', { className: 'pg-chart__pie-big' }, props.format ? props.format(total) : total)),
+        tip ? h('div', { className: 'pg-chart__tip', role: 'tooltip', style: { left: tip[0], top: tip[1] } }, data[cur].label) : null),
       h('ul', { className: 'pg-chart__rows' }, data.map(function (d, i) {
         return h('li', Object.assign({ key: d.label, 'data-part': i, className: 'pg-chart__row' + dim(i) }, on(i)),
           h('span', { className: 'pg-chart__key' }, h(ChartKey, { tone: chartTone(d, i), size: 12 }), d.label),

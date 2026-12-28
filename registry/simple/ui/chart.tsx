@@ -109,39 +109,71 @@ function Breakdown({ data = [], total, totalLabel = "Total", format }: ChartProp
   )
 }
 
-function Pie({ data = [], total, totalLabel = "Total", format }: ChartProps) {
+function Pie({ data = [], total, totalLabel, format }: ChartProps) {
+  /* Figma 563:505: solid fills with a 2px inner edge, the total alone in the middle,
+     and a dark tooltip naming the part on hover (tap on touch) */
   const shown = useShown()
-  const [hover, setHover] = React.useState<number | null>(null)
   const id = React.useId().replace(/:/g, "")
+  const [hover, setHover] = React.useState<number | null>(null)
+  const [pin, setPin] = React.useState<number | null>(null)
+  const cur = hover ?? pin
   const sum = data.reduce((a, d) => a + (+d.value || 0), 0) || 1
+  const shownTotal = total ?? data.reduce((a, d) => a + (+d.value || 0), 0)
   const R = 60, r = 38, C = 70, gap = data.length > 1 ? 0.035 : 0
-  const pt = (rad: number, ang: number) => `${(C + rad * Math.cos(ang)).toFixed(2)} ${(C + rad * Math.sin(ang)).toFixed(2)}`
+  const P = (rad: number, ang: number) => [C + rad * Math.cos(ang), C + rad * Math.sin(ang)] as const
+  const pt = (rad: number, ang: number) => P(rad, ang).map((n) => n.toFixed(2)).join(" ")
   const arc = (s: number, e: number) => {
     const big = e - s > Math.PI ? 1 : 0
     return `M${pt(R, s)}A${R} ${R} 0 ${big} 1 ${pt(R, e)}L${pt(r, e)}A${r} ${r} 0 ${big} 0 ${pt(r, s)}Z`
   }
+  const hoverProps = (i: number) => ({
+    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType !== "touch") setHover(i) },
+    onPointerLeave: () => setHover(null),
+    onClick: () => setPin((p) => (p === i ? null : i)),
+  })
   let at = -Math.PI / 2
+  const slices = data.map((d, i) => {
+    const span = (d.value / sum) * Math.PI * 2, s = at + gap / 2, e = at + span - gap / 2
+    at += span
+    return { d, i, s, e, mid: P(R, (s + e) / 2) }
+  })
+  const tip = cur != null ? slices[cur] : undefined
   return (
     <>
       <div className="relative my-1 size-[140px] self-center">
-        <svg width={140} height={140} viewBox="0 0 140 140" role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(", ")}>
-          <defs><pattern id={id} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width={2.4} height={6} fill="rgba(255,255,255,.3)" /></pattern></defs>
+        <svg width={140} height={140} viewBox="0 0 140 140" role="img"
+          aria-label={`${totalLabel ? `${totalLabel} ${shownTotal}: ` : ""}${data.map((d) => `${d.label} ${d.value}`).join(", ")}`}>
           <g className={cn("origin-center transition-[transform,opacity] duration-[800ms] ease-(--ease-standard) motion-reduce:transition-none", shown ? "opacity-100" : "-rotate-90 scale-90 opacity-0")}>
-            {data.map((d, i) => {
-              const span = (d.value / sum) * Math.PI * 2, s = at + gap / 2, e = at + span - gap / 2
-              at += span
+            {slices.map(({ d, i, s, e }) => {
               if (e <= s) return null
               const t = toneOf(d.tone, i)
-              return <g key={d.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} className={cn("transition-opacity", dimmed(hover, i))}><path d={arc(s, e)} fill={t.fill} stroke={t.edge} /><path d={arc(s, e)} fill={`url(#${id})`} className="pointer-events-none" /></g>
+              return (
+                <g key={d.label} {...hoverProps(i)}>
+                  <clipPath id={`${id}-${i}`}><path d={arc(s, e)} /></clipPath>
+                  <path d={arc(s, e)} fill={t.fill} stroke={t.edge} strokeWidth={2} clipPath={`url(#${id}-${i})`} />
+                </g>
+              )
             })}
           </g>
         </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="m-0 text-2xl leading-8 font-medium text-(--color-text-primary)">{(() => { const v = hover != null ? data[hover]?.value : total ?? data.reduce((a, d) => a + d.value, 0); return format && v != null ? format(v) : v })()}</p>
-          <p className="m-0 text-xs leading-4 text-(--color-text-tertiary)">{hover != null ? data[hover]?.label : totalLabel}</p>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <p className="m-0 text-2xl leading-8 font-medium tracking-[-0.005em] text-(--color-text-primary)">{format ? format(shownTotal) : shownTotal}</p>
         </div>
+        {tip && (
+          <div role="tooltip" className="pointer-events-none absolute z-[2] -translate-x-1/2 translate-y-[calc(-100%+2px)] rounded-full bg-(--color-text-primary) px-2 py-0.5 text-xs leading-4 font-medium whitespace-nowrap text-(--color-bg-default) shadow-[0_0_0_1px_rgba(10,10,10,.04),0_8px_20px_-6px_rgba(10,10,10,.12)]"
+            style={{ left: tip.mid[0], top: tip.mid[1] }}>
+            {tip.d.label}
+          </div>
+        )}
       </div>
-      <Rows data={data} format={format} hover={hover} setHover={setHover} />
+      <ul className="m-0 flex list-none flex-col gap-3 p-0 pt-2.5">
+        {data.map((d, i) => (
+          <li key={d.label} {...hoverProps(i)} className="flex items-center justify-between gap-3 text-sm leading-5">
+            <span className="flex min-w-0 items-center gap-1.5 text-(--color-text-secondary)"><Dot tone={toneOf(d.tone, i)} size={12} />{d.label}</span>
+            <span className="font-medium text-(--color-text-primary)">{format ? format(d.value) : d.value}</span>
+          </li>
+        ))}
+      </ul>
     </>
   )
 }
