@@ -454,6 +454,53 @@ ${decl}${code2}`;
     setVals(init());
     setK(k + 1);
   };
+  const [playing, setPlaying] = useState(false);
+  const tour = useRef([]);
+  const buildTour = () => {
+    const base = init(), steps = [];
+    const order = GROUPS.flatMap((g) => ctrls.filter((c) => (c.g || GROUP_OF[c.p] || "State") === g));
+    for (const c of order) {
+      if (c.t === "select") {
+        const opts = c.o.map(([v]) => v).filter((v) => v !== base[c.p]);
+        for (const v of opts) steps.push({ ...base, [c.p]: v });
+        if (opts.length) steps.push(base);
+      } else if (c.t === "switch") {
+        steps.push({ ...base, [c.p]: !base[c.p] });
+        steps.push(base);
+      }
+    }
+    return steps.filter((st, i) => i === 0 || JSON.stringify(st) !== JSON.stringify(steps[i - 1]));
+  };
+  const stopPlay = () => {
+    tour.current.forEach(clearTimeout);
+    tour.current = [];
+    setPlaying(false);
+  };
+  const startPlay = () => {
+    stopPlay();
+    timers.current.forEach(clearTimeout);
+    setPhase("idle");
+    setView("preview");
+    const steps = pl ? buildTour() : [];
+    setVals(init());
+    setK((n) => n + 1);
+    setPlaying(true);
+    const gap = window.__playGap || 1100;
+    steps.forEach((st, i) => tour.current.push(setTimeout(() => setVals(st), gap * (i + 1))));
+    const tEnd = gap * (steps.length + 1);
+    if (pl && (pl.demo || pl.demoIcon)) {
+      tour.current.push(setTimeout(() => {
+        setPhase("press");
+      }, tEnd));
+      tour.current.push(setTimeout(() => setPhase("loading"), tEnd + 180));
+      tour.current.push(setTimeout(() => setPhase("done"), tEnd + 1580));
+      tour.current.push(setTimeout(() => {
+        setPhase("idle");
+        setPlaying(false);
+      }, tEnd + 3580));
+    } else tour.current.push(setTimeout(() => setPlaying(false), steps.length ? tEnd : gap * 2));
+  };
+  useEffect(() => stopPlay, [p.slug]);
   const [codeH, setCodeHRaw] = useState(() => {
     try {
       return +localStorage.getItem("sds-code-h") || 252;
@@ -504,7 +551,10 @@ ${decl}${code2}`;
   const props = pl && /* @__PURE__ */ h("div", { className: "wb-props-wrap" + (panel ? " is-open" : ""), "aria-hidden": !panel, inert: panel ? void 0 : "" }, /* @__PURE__ */ h("div", { className: "wb-props", role: "group", "aria-label": "Props" }, GROUPS.map((g) => {
     const cs = ctrls.filter((c) => (c.g || GROUP_OF[c.p] || "State") === g);
     if (!cs.length) return null;
-    const set = (key, v) => setVals({ ...vals, [key]: v });
+    const set = (key, v) => {
+      stopPlay();
+      setVals({ ...vals, [key]: v });
+    };
     return /* @__PURE__ */ h("div", { className: "wb-group", key: g, role: "group", "aria-label": g }, /* @__PURE__ */ h("p", { className: "wb-group__h" }, g), cs.filter((c) => c.t === "text").map((c) => /* @__PURE__ */ h(DS.Input, { key: c.p, label: c.l, size: "sm", value: vals[c.p], onChange: (e) => set(c.p, e && e.target ? e.target.value : e) })), cs.filter((c) => c.t === "select").map((c) => /* @__PURE__ */ h(
       DS.Dropdown,
       {
@@ -516,6 +566,7 @@ ${decl}${code2}`;
           const o = c.o.find(([x]) => String(x) === v);
           const nv = o ? o[0] : v;
           const next2 = { ...vals, [c.p]: nv };
+          stopPlay();
           timers.current.forEach(clearTimeout);
           setPhase("idle");
           setVals(next2);
@@ -525,11 +576,12 @@ ${decl}${code2}`;
     )), cs.some((c) => c.t === "switch") && /* @__PURE__ */ h("div", { className: "wb-switches" }, cs.filter((c) => c.t === "switch").map((c) => /* @__PURE__ */ h(DS.Switch, { key: c.p, size: "sm", label: c.l, checked: !!vals[c.p], onChange: (v) => set(c.p, v) }))));
   })));
   const tip = (label, el) => /* @__PURE__ */ h(DS.Tooltip, { content: label, side: "bottom" }, el);
-  return /* @__PURE__ */ h("section", { className: "wb wb--card" + (pl && panel && !code ? " has-props" : "") + (code ? " is-code" : ""), "aria-label": p.name + " preview" }, /* @__PURE__ */ h("div", { className: "wb-head" }, /* @__PURE__ */ h("div", { className: "wb-head__l" }, tip(prev ? "Previous: " + prev.name : "Previous", /* @__PURE__ */ h("button", { className: "ico ico--nav", "aria-label": prev ? "Previous page: " + prev.name : "No previous page", disabled: !prev, onClick: () => {
+  return /* @__PURE__ */ h("section", { className: "wb wb--card" + (pl && panel && !code ? " has-props" : "") + (code ? " is-code" : "") + (playing ? " is-playing" : ""), "aria-label": p.name + " preview" }, /* @__PURE__ */ h("div", { className: "wb-head" }, /* @__PURE__ */ h("div", { className: "wb-head__l" }, tip(prev ? "Previous: " + prev.name : "Previous", /* @__PURE__ */ h("button", { className: "ico ico--nav", "aria-label": prev ? "Previous page: " + prev.name : "No previous page", disabled: !prev, onClick: () => {
     if (prev) location.hash = prev.slug;
   } }, /* @__PURE__ */ h(Svg, { n: "chevron-left" }))), tip(next ? "Next: " + next.name : "Next", /* @__PURE__ */ h("button", { className: "ico ico--nav", "aria-label": next ? "Next page: " + next.name : "No next page", disabled: !next, onClick: () => {
     if (next) location.hash = next.slug;
-  } }, /* @__PURE__ */ h(Svg, { n: "chevron-right" }))), /* @__PURE__ */ h("h1", { className: "wb-head__t" }, p.name)), /* @__PURE__ */ h(TopTools, { afterShape: tip(code ? "Show preview" : "Show code", /* @__PURE__ */ h("button", { "aria-label": code ? "Show preview" : "Show code", className: "ico ico--toggle", "aria-pressed": code, onClick: () => setView(code ? "preview" : "code") }, /* @__PURE__ */ h(Svg, { n: "code" }))) }, tip("Replay", /* @__PURE__ */ h("button", { className: "ico", "aria-label": "Replay the preview", onClick: () => {
+  } }, /* @__PURE__ */ h(Svg, { n: "chevron-right" }))), /* @__PURE__ */ h("h1", { className: "wb-head__t" }, p.name)), /* @__PURE__ */ h(TopTools, { afterShape: tip(code ? "Show preview" : "Show code", /* @__PURE__ */ h("button", { "aria-label": code ? "Show preview" : "Show code", className: "ico ico--toggle", "aria-pressed": code, onClick: () => setView(code ? "preview" : "code") }, /* @__PURE__ */ h(Svg, { n: "code" }))) }, tip(playing ? "Stop" : "Play", /* @__PURE__ */ h("button", { className: "ico" + (playing ? " is-on" : ""), "aria-label": playing ? "Stop playing the preview" : "Play through every option", "aria-pressed": playing, onClick: () => playing ? stopPlay() : startPlay() }, /* @__PURE__ */ h(Svg, { n: playing ? "pause" : "play" }))), tip("Replay", /* @__PURE__ */ h("button", { className: "ico", "aria-label": "Replay the preview", onClick: () => {
+    stopPlay();
     setView("preview");
     reset();
   } }, /* @__PURE__ */ h(Svg, { n: "refresh" }))), pl && tip(panel ? "Hide controls" : "Show controls", /* @__PURE__ */ h("button", { className: "ico", "aria-label": panel ? "Hide controls" : "Show controls", "aria-pressed": panel, disabled: code, onClick: () => setPanel(!panel) }, /* @__PURE__ */ h(Svg, { n: "layout-sidebar-right" }))))), /* @__PURE__ */ h("div", { className: "wb-main" }, code ? /* @__PURE__ */ h("div", { className: "wb-codecard" }, /* @__PURE__ */ h("div", { className: "wb-codehead" }, /* @__PURE__ */ h("span", { className: "wb-codehead__t" }, /* @__PURE__ */ h(Svg, { n: "code" }), "Code"), /* @__PURE__ */ h("span", { className: "wb-codehead__acts" }, /* @__PURE__ */ h(DS.Button, { size: "sm", variant: "secondary", icon: /* @__PURE__ */ h(DS.Icons.Download, null), onClick: download }, "Download code"), /* @__PURE__ */ h(CopyBtn, { text: full, label: "Copy code" }))), /* @__PURE__ */ h("pre", { className: "wb-code" }, /* @__PURE__ */ h("code", { dangerouslySetInnerHTML: { __html: plainCode(full) } }))) : /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h("div", { className: "wb-stage" }, stage), props)));
