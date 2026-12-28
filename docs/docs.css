@@ -902,7 +902,7 @@ body{background:var(--color-bg-subtle)}
 /* code view */
 .wb--card .wb-codecard{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0;padding:16px;box-sizing:border-box;border:0;border-radius:var(--radius-3xl);background:var(--color-bg-subtle);box-shadow:var(--shadow-100),var(--wb-ring);overflow:hidden}
 .wb--card .wb-codehead{height:52px;min-height:52px;padding:12px 12px 8px;border:0;background:none}
-.wb--card .wb-code{flex:1 1 auto;min-height:0;margin:0;padding:16px 24px;border:0;border-bottom:1px solid var(--color-border-default);background:none;overflow:auto}
+.wb--card .wb-code{flex:1 1 auto;min-height:0;margin:0;padding:16px 24px;border:0;max-height:none;background:none;overflow:auto}
 /* the written docs follow under the card */
 .ws .ws-info{position:static;display:block;height:auto;max-width:720px;margin:48px 0 0;padding:0 16px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
 .ws .ws-fade{display:none}
