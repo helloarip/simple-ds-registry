@@ -568,7 +568,11 @@ ${one.split("\n").map((l) => "  " + l).join("\n")}
         if (f.status !== "uploading") return f;
         const pr = Math.min(100, (f.progress || 0) + tick * 1.5);
         return pr >= 100 ? { ...f, status: "done", progress: 100 } : { ...f, progress: pr };
-      }), ...extra.filter((f) => !f.t0 || now - f.t0 >= 2600).map((f) => f.t0 ? { ...f, status: "done", progress: 100 } : f)];
+      }), ...extra.map((f) => {
+        if (!f.t0) return f;
+        const pr = Math.min(100, (now - f.t0) / 26);
+        return pr >= 100 ? { ...f, status: "done", progress: 100 } : { ...f, status: "uploading", progress: pr };
+      })];
       upBusy = extra.some((f) => f.t0 && now - f.t0 < 2600);
       delete liveProps.defaultFiles;
     }
