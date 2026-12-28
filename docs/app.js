@@ -381,6 +381,16 @@ async function dragFileFilm(stage, zone, cancelled, cur, reduce) {
   cur.classList.remove("is-in");
   await wait(220);
 }
+function isActiveCtl(el) {
+  const on = (n) => el.getAttribute(n) === "true";
+  if (on("aria-checked") || on("aria-pressed") || on("aria-selected") || on("aria-expanded")) return true;
+  if (el.getAttribute("aria-current") && el.getAttribute("aria-current") !== "false") return true;
+  if (el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio") && el.checked) return true;
+  if (el.getAttribute("data-state") === "open" || el.getAttribute("data-state") === "checked" || el.getAttribute("data-state") === "active") return true;
+  if (el.hasAttribute("data-selected") || el.hasAttribute("data-checked") || el.hasAttribute("data-pressed")) return true;
+  if (el.getAttribute("aria-disabled") === "true") return true;
+  return false;
+}
 async function playFilm(stage, cancelled) {
   if (!stage) return;
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -450,11 +460,14 @@ async function filmSteps(stage, cancelled, cur, reduce) {
     }
   };
   const done = /* @__PURE__ */ new Set();
+  const startOn = new Set(visibleIn(stage, PICK).filter(isActiveCtl));
+  let last = null;
   for (let step = 0; step < 3 && !cancelled(); step++) {
-    const els = visibleIn(stage, PICK).filter((e) => !done.has(e) && !e.closest(".sim-skip"));
+    const els = visibleIn(stage, PICK).filter((e) => !done.has(e) && !startOn.has(e) && !e.closest(".sim-skip") && !isActiveCtl(e) && (!last || !stage.contains(last) || last.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
     const el = els[0];
     if (!el) break;
     done.add(el);
+    last = el;
     const at = await moveTo(el);
     if (!at) break;
     await wait(500);
