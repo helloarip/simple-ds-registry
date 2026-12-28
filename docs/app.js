@@ -18,42 +18,8 @@ const NAV_TOP = [
 const IMPL_GROUPS = D.implGroups.filter((g) => IMPLS.some((p) => p.group === g));
 const pageBy = (s) => LIVE.find((x) => x.slug === s);
 const Svg = ({ n }) => /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.25", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", dangerouslySetInnerHTML: { __html: window.SHELL_ICONS[n] || "" } });
-const FOLD_OPEN = "M5 19H19Q20.7 19 21 17.4L22 12.2Q22.2 11 21 11H8.7Q8 11 7.8 11.6L5 19";
-const FOLD_SHUT = "M5 19H19Q21 19 21 17L21 11Q21 11 21 11H21Q21 11 21 11L21 11";
-const FOLD_NUMS = (d) => d.match(/-?\d*\.?\d+/g).map(Number);
-const FOLD_A = FOLD_NUMS(FOLD_SHUT), FOLD_B = FOLD_NUMS(FOLD_OPEN);
-const FOLD_PATH = (t) => {
-  let i = 0;
-  const v = FOLD_A.map((a, k) => +(a + (FOLD_B[k] - a) * t).toFixed(2));
-  return FOLD_OPEN.replace(/-?\d*\.?\d+/g, () => v[i++]);
-};
 function FolderMorph({ open }) {
-  const flap = useRef(null), at = useRef(open ? 1 : 0);
-  useEffect(() => {
-    const el = flap.current;
-    if (!el) return;
-    const to = open ? 1 : 0, from = at.current;
-    if (from === to) {
-      el.setAttribute("d", FOLD_PATH(to));
-      return;
-    }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      at.current = to;
-      el.setAttribute("d", FOLD_PATH(to));
-      return;
-    }
-    let raf, t0;
-    const step = (now) => {
-      if (t0 === void 0) t0 = now;
-      const k = Math.min(1, (now - t0) / 320), e = 1 - Math.pow(1 - k, 5);
-      at.current = from + (to - from) * e;
-      el.setAttribute("d", FOLD_PATH(at.current));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [open]);
-  return /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.25", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: "fold-morph" + (open ? " is-open" : "") }, /* @__PURE__ */ h("path", { vectorEffect: "non-scaling-stroke", d: "M21 11V9Q21 7 19 7H12L9 4H5Q3 4 3 6V17Q3 19 5 19" }), /* @__PURE__ */ h("path", { ref: flap, className: "fold-flap", vectorEffect: "non-scaling-stroke", d: FOLD_PATH(open ? 1 : 0) }));
+  return /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.25", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: "fold-icon" + (open ? " is-open" : "") }, /* @__PURE__ */ h("path", { className: "fd-back", vectorEffect: "non-scaling-stroke", d: "M3.5 17.5V6.2Q3.5 4.5 5.2 4.5H8.6Q9.3 4.5 9.8 5L11.2 6.4H18.8Q20.5 6.4 20.5 8.1V17.5" }), /* @__PURE__ */ h("rect", { className: "fd-front", vectorEffect: "non-scaling-stroke", x: "3.5", y: "8.6", width: "17", height: "10.4", rx: "1.9" }));
 }
 function initialTheme() {
   const a = document.documentElement.getAttribute("data-theme");

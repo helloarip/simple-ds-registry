@@ -1081,3 +1081,11 @@ html,body{overflow-x:visible}
 .sim-cursor{width:24px;height:24px;margin:-4.4px 0 0 -9.3px;filter:none}
 .sim-cursor img{position:absolute;left:3px;top:3px;width:19.15px;height:20.06px;display:block;transform-origin:6px 2px;transition:transform 120ms ease}
 .sim-cursor.is-down img{transform:scale(.86)}
+/* Sidebar folder (Dec 28 recording): front panel swings open on hover / when the section is open */
+.fold-icon .fd-back,.fold-icon .fd-front{transform-box:fill-box;transition:transform 280ms cubic-bezier(.34,1.45,.64,1)}
+.fold-icon .fd-back{transform-origin:0 100%}
+.fold-icon .fd-front{transform-origin:50% 100%;fill:var(--color-bg-default)}
+.ns-h--btn:hover .fold-icon .fd-front,.ns-h--btn:focus-visible .fold-icon .fd-front,.fold-icon.is-open .fd-front{transform:translateX(.6px) skewX(-16deg) scaleY(.88)}
+.ns-h--btn:hover .fold-icon .fd-back,.ns-h--btn:focus-visible .fold-icon .fd-back,.fold-icon.is-open .fd-back{transform:skewX(7deg)}
+.ns-h--btn .fold-icon .fd-front,.ns-h--btn .fold-icon .fd-back{transition-duration:240ms}
+@media (prefers-reduced-motion:reduce){.fold-icon .fd-back,.fold-icon .fd-front{transition:none}}
