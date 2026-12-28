@@ -2886,9 +2886,13 @@
   /* breakdown: big total, a split bar and one row per part */
   function ChartBreakdown(props) {
     /* no entrance animation: the split bar is drawn at its final widths */
-    var data = props.data || [], hv = window.React.useState(null);
-    var on = function (i) { return { onPointerEnter: function () { hv[1](i); }, onPointerLeave: function () { hv[1](null); } }; };
-    var dim = function (i) { return hv[0] != null && hv[0] !== i ? ' is-dim' : ''; };
+    var data = props.data || [], hv = window.React.useState(null), pin = window.React.useState(null);
+    var cur = hv[0] != null ? hv[0] : pin[0];
+    var on = function (i) { return {
+      onPointerEnter: function (e) { if (e.pointerType !== 'touch') hv[1](i); },
+      onPointerLeave: function () { hv[1](null); },
+      onClick: function () { pin[1](pin[0] === i ? null : i); } }; };
+    var dim = function (i) { return cur != null && cur !== i ? ' is-dim' : ''; };
     var sum = data.reduce(function (a, d) { return a + (+d.value || 0); }, 0);
     var total = props.total != null ? props.total : sum;
     return h(window.React.Fragment, null,
@@ -2915,8 +2919,8 @@
       onPointerEnter: function (e) { if (e.pointerType !== 'touch') hv[1](i); },
       onPointerLeave: function () { hv[1](null); },
       onClick: function () { pin[1](pin[0] === i ? null : i); } }; };
-    /* Figma shows the other parts at full colour while one is hovered: only the tooltip changes */
-    var dim = function () { return ''; };
+    /* like breakdown: the chosen part stays, the others dim; plus the tooltip */
+    var dim = function (i) { return cur != null && cur !== i ? ' is-dim' : ''; };
     var sum = data.reduce(function (a, d) { return a + (+d.value || 0); }, 0) || 1;
     var total = props.total != null ? props.total : data.reduce(function (a, d) { return a + (+d.value || 0); }, 0);
     var R = 60, r = 38, C = 70, gap = data.length > 1 ? 0.035 : 0, a0 = -Math.PI / 2;

@@ -73,12 +73,12 @@ function Dot({ tone, size }: { tone: { fill: string; edge: string }; size: numbe
 type HoverProps = { hover: number | null; setHover: (i: number | null) => void }
 const dimmed = (hover: number | null, i: number) => hover != null && hover !== i && "opacity-40"
 
-function Rows({ data, format, hover, setHover }: { data: ChartDatum[]; format?: ChartProps["format"] } & HoverProps) {
+function Rows({ data, format, hover, setHover, onPick }: { data: ChartDatum[]; format?: ChartProps["format"]; onPick?: (i: number) => void } & HoverProps) {
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0 pt-2.5">
       {data.map((d, i) => (
-        <li key={d.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}
-          className={cn("flex items-center justify-between gap-3 text-sm leading-5 transition-opacity", dimmed(hover, i))}>
+        <li key={d.label} onPointerEnter={(e) => { if (e.pointerType !== "touch") setHover(i) }} onPointerLeave={() => setHover(null)} onClick={() => onPick?.(i)}
+          className={cn("flex cursor-pointer items-center justify-between gap-3 text-sm leading-5 transition-opacity", dimmed(hover, i))}>
           <span className="flex min-w-0 items-center gap-1.5 text-(--color-text-secondary)"><Dot tone={toneOf(d.tone, i)} size={12} />{d.label}</span>
           <span className="font-medium text-(--color-text-primary)">{format ? format(d.value) : d.value}</span>
         </li>
@@ -89,7 +89,10 @@ function Rows({ data, format, hover, setHover }: { data: ChartDatum[]; format?: 
 
 function Breakdown({ data = [], total, totalLabel = "Total", format }: ChartProps) {
   /* no entrance animation: the split bar is drawn at its final widths */
-  const [hover, setHover] = React.useState<number | null>(null)
+  const [hover, setHoverRaw] = React.useState<number | null>(null)
+  const [pin, setPin] = React.useState<number | null>(null)
+  const cur = hover ?? pin
+  const setHover = (i: number | null) => setHoverRaw(i)
   const sum = data.reduce((a, d) => a + (+d.value || 0), 0)
   return (
     <>
@@ -98,20 +101,20 @@ function Breakdown({ data = [], total, totalLabel = "Total", format }: ChartProp
         <p className="m-0 mb-2 text-sm leading-5 text-(--color-text-secondary)">{totalLabel}</p>
         <div role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(", ")} className="flex h-4 gap-0.5 overflow-clip">
           {data.map((d, i) => d.value > 0 && (
-            <span key={d.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}
-              className={cn("h-4 min-w-0 basis-0 rounded-full border transition-opacity", dimmed(hover, i))}
+            <span key={d.label} onPointerEnter={(e) => { if (e.pointerType !== "touch") setHover(i) }} onPointerLeave={() => setHover(null)} onClick={() => setPin((p) => (p === i ? null : i))}
+              className={cn("h-4 min-w-0 basis-0 cursor-pointer rounded-full border transition-opacity", dimmed(cur, i))}
               style={{ flexGrow: d.value, backgroundColor: toneOf(d.tone, i).fill, backgroundImage: HATCH, borderColor: toneOf(d.tone, i).edge }} />
           ))}
         </div>
       </div>
-      <Rows data={data} format={format} hover={hover} setHover={setHover} />
+      <Rows data={data} format={format} hover={cur} setHover={setHover} onPick={(i) => setPin((p) => (p === i ? null : i))} />
     </>
   )
 }
 
 function Pie({ data = [], total, totalLabel, format }: ChartProps) {
-  /* Figma 563:505: solid fills with a 2px inner edge, the total alone in the middle,
-     and a dark tooltip naming the part on hover (tap on touch) */
+  /* Figma 563:505: solid fills with a 2px inner edge, the total alone in the middle;
+     like breakdown, hover (tap on touch) keeps one part and dims the rest, with a tooltip naming it */
   const shown = useShown()
   const id = React.useId().replace(/:/g, "")
   const [hover, setHover] = React.useState<number | null>(null)
@@ -148,7 +151,7 @@ function Pie({ data = [], total, totalLabel, format }: ChartProps) {
               if (e <= s) return null
               const t = toneOf(d.tone, i)
               return (
-                <g key={d.label} {...hoverProps(i)}>
+                <g key={d.label} {...hoverProps(i)} className={cn("cursor-pointer transition-opacity", dimmed(cur, i))}>
                   <clipPath id={`${id}-${i}`}><path d={arc(s, e)} /></clipPath>
                   <path d={arc(s, e)} fill={t.fill} stroke={t.edge} strokeWidth={2} clipPath={`url(#${id}-${i})`} />
                 </g>
@@ -168,7 +171,7 @@ function Pie({ data = [], total, totalLabel, format }: ChartProps) {
       </div>
       <ul className="m-0 flex list-none flex-col gap-3 p-0 pt-2.5">
         {data.map((d, i) => (
-          <li key={d.label} {...hoverProps(i)} className="flex items-center justify-between gap-3 text-sm leading-5">
+          <li key={d.label} {...hoverProps(i)} className={cn("flex cursor-pointer items-center justify-between gap-3 text-sm leading-5 transition-opacity", dimmed(cur, i))}>
             <span className="flex min-w-0 items-center gap-1.5 text-(--color-text-secondary)"><Dot tone={toneOf(d.tone, i)} size={12} />{d.label}</span>
             <span className="font-medium text-(--color-text-primary)">{format ? format(d.value) : d.value}</span>
           </li>

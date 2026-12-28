@@ -1957,3 +1957,5 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 .pg-chart__tip{position:absolute;z-index:2;transform:translate(-50%,calc(-100% + 2px));padding:2px 8px;border-radius:var(--radius-full);background:var(--color-text-primary);color:var(--color-bg-default);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 1px rgba(10,10,10,.04),0 8px 20px -6px rgba(10,10,10,.12);animation:pg-chart-tip 160ms var(--ease-standard,ease-out)}
 @keyframes pg-chart-tip{from{opacity:0;transform:translate(-50%,calc(-100% + 6px))}}
 @media (prefers-reduced-motion:reduce){.pg-chart__tip{animation:none}}
+
+.pg-chart__seg,.pg-chart__row,.pg-chart__sl{cursor:pointer}
