@@ -1089,3 +1089,8 @@ html,body{overflow-x:visible}
 .ns-h--btn:hover .fold-icon .fd-back,.ns-h--btn:focus-visible .fold-icon .fd-back,.fold-icon.is-open .fd-back{transform:skewX(7deg)}
 .ns-h--btn .fold-icon .fd-front,.ns-h--btn .fold-icon .fd-back{transition-duration:240ms}
 @media (prefers-reduced-motion:reduce){.fold-icon .fd-back,.fold-icon .fd-front{transition:none}}
+/* File Upload film: the dragged file rides under the pointer */
+.sim-file{position:absolute;left:18px;top:20px;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:var(--radius-full);background:var(--color-bg-default);box-shadow:0 0 0 1px var(--color-border-default),0 8px 20px -6px rgba(0,0,0,.25);font:500 13px/16px 'Geist',system-ui,sans-serif;color:var(--color-text-primary);white-space:nowrap;transform:rotate(-3deg);transition:opacity 220ms ease,transform 220ms ease}
+.sim-file svg{color:var(--color-text-tertiary);flex:none}
+.sim-cursor.is-drag .sim-file{transform:rotate(-3deg) scale(1.02)}
+.sim-file.is-gone{opacity:0;transform:scale(.8)}

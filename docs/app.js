@@ -337,6 +337,50 @@ function setNativeValue(el, v) {
   Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
   el.dispatchEvent(new Event("input", { bubbles: true }));
 }
+async function dragFileFilm(stage, zone, cancelled, cur, reduce) {
+  const sr = stage.getBoundingClientRect(), zr = zone.getBoundingClientRect();
+  const chip = document.createElement("div");
+  chip.className = "sim-file";
+  chip.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg><span>Payroll-december.csv</span>';
+  cur.appendChild(chip);
+  const place = (x2, y2, ms) => {
+    cur.style.transitionDuration = (reduce ? 0 : ms) + "ms";
+    cur.style.transform = `translate(${x2}px, ${y2}px)`;
+  };
+  place(sr.right - 60, sr.bottom - 50, 0);
+  await wait(30);
+  cur.classList.add("is-in", "is-drag");
+  await wait(450);
+  const file = new File([new Uint8Array(186240)], "Payroll-december.csv", { type: "text/csv" });
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  const drag = (type, x2, y2) => zone.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: x2, clientY: y2, dataTransfer: dt }));
+  const x = zr.left + zr.width / 2, y = zr.top + zr.height / 2;
+  place(x, y, 900);
+  await wait(reduce ? 60 : 520);
+  if (cancelled()) return chip.remove();
+  drag("dragenter", x, y);
+  for (let i = 0; i < 6 && !cancelled(); i++) {
+    drag("dragover", x, y);
+    await wait(90);
+  }
+  await wait(reduce ? 100 : 500);
+  if (cancelled()) return chip.remove();
+  cur.classList.add("is-down");
+  drag("drop", x, y);
+  await wait(120);
+  cur.classList.remove("is-down", "is-drag");
+  chip.classList.add("is-gone");
+  await wait(260);
+  chip.remove();
+  await wait(reduce ? 300 : 3e3);
+  if (!cancelled()) {
+    place(sr.right - 40, sr.bottom - 40, 600);
+    await wait(650);
+  }
+  cur.classList.remove("is-in");
+  await wait(220);
+}
 async function playFilm(stage, cancelled) {
   if (!stage) return;
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -358,6 +402,8 @@ async function playFilm(stage, cancelled) {
   }
 }
 async function filmSteps(stage, cancelled, cur, reduce) {
+  const zone = stage.querySelector(".pg-upload__zone");
+  if (zone) return dragFileFilm(stage, zone, cancelled, cur, reduce);
   const sr = stage.getBoundingClientRect();
   let cx = sr.right - 40, cy = sr.bottom - 40;
   const place = (x, y, ms) => {
@@ -462,6 +508,7 @@ function Workbench({ p, SEQ, idx }) {
   const [phase, setPhase] = useState("idle");
   const [tick, setTick] = useState(0);
   const [gone, setGone] = useState([]);
+  const [extra, setExtra] = useState([]);
   const sim = !!(pl && pl.simulate);
   useEffect(() => {
     if (!sim) return void 0;
@@ -510,13 +557,23 @@ ${one.split("\n").map((l) => "  " + l).join("\n")}
     const C = DS[pl.c];
     const liveProps = Object.fromEntries(Object.entries(props2).map(([key, v]) => [key, typeof v === "string" && v.startsWith("$var:") ? deepLive((pl.vars || {})[v.slice(5)]) : live(v)]));
     let kids = isEl(label) || Array.isArray(label) && label.every(isEl) ? live(label) : label;
-    if (pl.simulate && Array.isArray(liveProps.defaultFiles)) {
-      liveProps.onChange = (next2) => setGone(liveProps.defaultFiles.map((f) => f.name).filter((n) => !next2.some((x) => x.name === n)));
-      liveProps.files = liveProps.defaultFiles.filter((f) => !gone.includes(f.name)).map((f) => {
+    if (pl.simulate && pl.c === "FileUpload") {
+      const defs = Array.isArray(liveProps.defaultFiles) ? liveProps.defaultFiles : [];
+      liveProps.onChange = (next2) => {
+        setGone(defs.map((f) => f.name).filter((nm) => !next2.some((x) => x.name === nm)));
+        setExtra(next2.filter((x) => !defs.some((f) => f.name === x.name)).map((x) => x.t0 || x.status === "error" ? x : { ...x, t0: Date.now() }));
+      };
+      const now = Date.now();
+      liveProps.files = [...defs.filter((f) => !gone.includes(f.name)).map((f) => {
         if (f.status !== "uploading") return f;
         const pr = Math.min(100, (f.progress || 0) + tick * 1.5);
         return pr >= 100 ? { ...f, status: "done", progress: 100 } : { ...f, progress: pr };
-      });
+      }), ...extra.map((f) => {
+        if (!f.t0) return f;
+        const pr = Math.min(100, (now - f.t0) / 26);
+        return pr >= 100 ? { ...f, status: "done", progress: 100 } : { ...f, status: "uploading", progress: pr };
+      })];
+      delete liveProps.defaultFiles;
     }
     if ((pl.demo || pl.demoIcon) && !vals.disabled && !vals.loading) {
       liveProps.onClick = runDemo;
@@ -544,6 +601,8 @@ ${decl}${code2}`;
   const reset = () => {
     timers.current.forEach(clearTimeout);
     setPhase("idle");
+    setGone([]);
+    setExtra([]);
     setVals(init());
     setK(k + 1);
   };
@@ -561,6 +620,8 @@ ${decl}${code2}`;
     timers.current.forEach(clearTimeout);
     setPhase("idle");
     setView("preview");
+    setGone([]);
+    setExtra([]);
     setVals(init());
     setK((n) => n + 1);
     setPlaying(true);
