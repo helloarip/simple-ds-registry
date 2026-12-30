@@ -1124,3 +1124,14 @@ html,body,.ws,.wb,.wb-bar,.side{background:var(--color-bg-muted)}
 :root:not([data-theme=light]) .side-tabs .pg-tabs--segmented{background:var(--color-bg-subtle)}
 :root:not([data-theme=light]) .side-tabs .pg-tabs__indicator{background:var(--color-bg-hover)!important}
 }
+
+/* Docs sidebar follows the Sidebar component (Figma 643:6722):
+   group labels Body/XS text-tertiary with 16/10/4/10 padding; links are 32px pills (radius full),
+   6/12 padding, Label/M text-secondary; hover text-primary at 3%; current page bg-hover + text-primary. */
+.side .ng-h{height:auto;padding:var(--spacing-6) var(--spacing-4) var(--spacing-1);font-size:12px;line-height:16px;font-weight:400;color:var(--color-text-tertiary)}
+.side .ng{display:flex;flex-direction:column;gap:var(--spacing-1)}
+.side .ng a{box-sizing:border-box;display:flex;align-items:center;gap:var(--spacing-3);height:32px;padding:var(--spacing-2) var(--spacing-5);margin:0;border-radius:var(--radius-full);font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-secondary);text-decoration:none;transition:background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
+.side .ng a:hover{background:color-mix(in srgb,var(--color-text-primary) 3%,transparent);color:var(--color-text-primary)}
+.side .ng a[aria-current]{background:var(--color-bg-hover);color:var(--color-text-primary);font-weight:500}
+.side .ng a[aria-current]::before,.side .ng a[aria-current]::after{content:none;display:none}
+.side .ng a:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:-2px}

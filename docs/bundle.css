@@ -2005,3 +2005,19 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 .pg-cal__foot { margin-top: var(--spacing-5); }
 /* Date Picker · all calendar text is medium (Label styles): titles, days and Clear dates Label/M, weekdays Label/S, hint Label/M */
 .pg-cal__title, .pg-cal__day, .pg-cal__foot, .pg-cal__clear { font-weight: 500; }
+
+/* ---------- Sidebar · Figma 643:6722 ----------
+   Sidebar: 240px, 12px padding, 4px between rows. Group label Body/XS text-tertiary, 16/10/4/10 padding.
+   Item: 32px pill (radius full), 6/12 padding, 8px gap, 18px icon, Label/M; default text-secondary,
+   hover text-primary at 3%, active bg-hover + text-primary. Count: 20px pill right after the label,
+   2px padding, bg-subtle, 1px border-default, Body/XS text-tertiary. */
+.pg-sidebar { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--spacing-1); width: 240px; max-width: 100%; padding: var(--spacing-5); font-family: var(--font-sans); }
+.pg-side-section { gap: var(--spacing-1); }
+.pg-side-section__items { gap: var(--spacing-1); }
+.pg-side-section__label { padding: var(--spacing-6) var(--spacing-4) var(--spacing-1); font-size: 12px; line-height: 16px; font-weight: 400; color: var(--color-text-tertiary); text-transform: none; letter-spacing: 0; }
+.pg-side-item { gap: var(--spacing-3); min-height: 32px; padding: var(--spacing-2) var(--spacing-5); border-radius: var(--radius-full); font-size: 14px; line-height: 20px; font-weight: 500; }
+.pg-side-item__icon svg { width: 18px; height: 18px; }
+.pg-side-item__label { flex: 0 1 auto; padding: 0; }
+.pg-side-item__count { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 20px; padding: 0 var(--spacing-1); border: 1px solid var(--color-border-default); background: var(--color-bg-subtle); color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.pg-side-item.is-active { background: var(--color-bg-hover); }
+.pg-side-item.is-disabled .pg-side-item__count { color: var(--color-text-muted); }

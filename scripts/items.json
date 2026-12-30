@@ -153,7 +153,7 @@
  },
  "sidebar-item": {
   "title": "Sidebar Item",
-  "description": "Sidebar rows with icon, label and count, grouped under a section heading."
+  "description": "The app sidebar (Figma 643:6722): Sidebar nav, section labels and 32px pill rows with an 18px icon, label and count badge."
  },
  "table": {
   "title": "Table",

@@ -89,7 +89,7 @@ ${code.split("\n").map((l) => "    " + l).join("\n")}
   );
 }`}`;
 function usedNames(code, name) {
-  const all = ["Popover", "Menu", "Badge", "ProgressBar", "Divider", "EmptyState", "Drawer", "Composer", "MessageActions", "ConversationHeader", "ThoughtProcess", "ThinkingState", "ThinkingMark", "StreamingMessage", "ApprovalRequest", "DraftMessage", "AgentInbox", "AgentRunTimeline", "AgentHandoff", "ContextMeter", "ModelPicker", "RollingNumber", "Input", "Textarea", "Dropdown", "Chip", "Tabs", "Checkbox", "RadioGroup", "Radio", "Switch", "Banner", "Toaster", "Toast", "toast", "Tooltip", "Skeleton", "Spinner", "Button", "IconButton", "Link", "Combobox", "DatePicker", "TimePicker", "ColorPicker", "Slider", "Stepper", "Rating", "EditableText", "FileUpload", "FileMark", "StatusPill", "Pagination", "Breadcrumb", "Table", "Avatar", "AvatarGroup", "Card", "Accordion", "AccordionItem", "Modal", "SidebarItem", "SidebarSection", "Icons"];
+  const all = ["Popover", "Menu", "Badge", "ProgressBar", "Divider", "EmptyState", "Drawer", "Composer", "MessageActions", "ConversationHeader", "ThoughtProcess", "ThinkingState", "ThinkingMark", "StreamingMessage", "ApprovalRequest", "DraftMessage", "AgentInbox", "AgentRunTimeline", "AgentHandoff", "ContextMeter", "ModelPicker", "RollingNumber", "Input", "Textarea", "Dropdown", "Chip", "Tabs", "Checkbox", "RadioGroup", "Radio", "Switch", "Banner", "Toaster", "Toast", "toast", "Tooltip", "Skeleton", "Spinner", "Button", "IconButton", "Link", "Combobox", "DatePicker", "TimePicker", "ColorPicker", "Slider", "Stepper", "Rating", "EditableText", "FileUpload", "FileMark", "StatusPill", "Pagination", "Breadcrumb", "Table", "Avatar", "AvatarGroup", "Card", "Accordion", "AccordionItem", "Modal", "Sidebar", "SidebarItem", "SidebarSection", "Icons"];
   const set = all.filter((n) => new RegExp("(<|\\b)" + n + "\\b").test(code));
   if (name === "Toast" && !set.includes("Toaster")) set.unshift("Toaster");
   return [...new Set(set)].join(", ");
@@ -112,9 +112,12 @@ function Specimen({ ex, name, label, big }) {
 }
 const isId = (k) => /^[A-Za-z_$][\w$]*$/.test(k);
 const isEl = (v) => v && typeof v === "object" && !Array.isArray(v) && v.$el;
-function elCode(v) {
+function elCode(v, ind = "") {
   const parts = Object.entries(v.props || {}).map(([k, x]) => attr(k, x)).join(" ");
-  return v.children != null ? `<${v.$el}${parts ? " " + parts : ""}>${v.children}</${v.$el}>` : `<${v.$el}${parts ? " " + parts : ""} />`;
+  const open = `<${v.$el}${parts ? " " + parts : ""}`;
+  const kids = Array.isArray(v.children) ? v.children : isEl(v.children) ? [v.children] : null;
+  if (kids) return `${open}>\n` + kids.map((c) => ind + "  " + elCode(c, ind + "  ")).join("\n") + `\n${ind}</${v.$el}>`;
+  return v.children != null ? `${open}>${v.children}</${v.$el}>` : `${open} />`;
 }
 function lit(v) {
   if (isEl(v)) return elCode(v);
@@ -207,7 +210,8 @@ function live(v, key) {
   if (isEl(v)) {
     const C = DS[v.$el];
     const pr = Object.fromEntries(Object.entries(v.props || {}).map(([k, x]) => [k, live(x)]));
-    return C ? /* @__PURE__ */ h(C, { key, ...pr }, v.children) : null;
+    const kids = isEl(v.children) || Array.isArray(v.children) ? live(v.children) : v.children;
+    return C ? /* @__PURE__ */ h(C, { key, ...pr }, kids) : null;
   }
   if (Array.isArray(v)) return v.map((x, i) => live(x, i));
   if (v && typeof v === "object" && !React.isValidElement(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, live(x)]));
@@ -629,7 +633,8 @@ function Workbench({ p, SEQ, idx }) {
     if (pl.baseBy) for (const [key, map] of Object.entries(pl.baseBy)) props2 = { ...props2, ...Object.fromEntries(Object.entries(map[vals[key]] || {}).filter(([pk]) => !ctrls.some((c) => c.p === pk && c.t === "switch" && !vals[pk]))) };
     props2 = Object.fromEntries(Object.entries(props2).filter(([, v]) => v !== void 0 && v !== "$none"));
     const kc = ctrls.find((c) => c.p === "children" && c.t === "switch");
-    const label = kc ? vals.children ? kc.on : kc.off : vals.children !== void 0 ? vals.children : pl.children;
+    const cbKey = pl.childrenBy && Object.keys(pl.childrenBy)[0];
+    const label = cbKey ? pl.childrenBy[cbKey][vals[cbKey]] : kc ? vals.children ? kc.on : kc.off : vals.children !== void 0 ? vals.children : pl.children;
     const tip2 = pl.tooltip ? props2[pl.tooltip] : null;
     const E = pl.each;
     const tAttrs = Object.entries(props2).filter(([k2]) => k2 !== "selected").map(([k2, v2]) => " " + attr(k2, v2)).join("");
@@ -645,7 +650,7 @@ function Workbench({ p, SEQ, idx }) {
   );
 }` : E ? `<div style={{ display: 'flex', gap: ${E.gap} }}>
 ${E.values.map((v) => "  " + playCode(pl, { [E.p]: v, ...props2 })).join("\n")}
-</div>` : playCode({ ...pl, children: isEl(label) ? "\n  " + elCode(label) + "\n" : label }, props2);
+</div>` : playCode({ ...pl, children: isEl(label) ? "\n  " + elCode(label, "  ") + "\n" : label }, props2);
     const bare = tip2 ? `<Tooltip content=${JSON.stringify(tip2)}>
 ${one.split("\n").map((l) => "  " + l).join("\n")}
 </Tooltip>` : one;
