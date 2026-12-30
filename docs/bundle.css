@@ -1748,7 +1748,7 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 .pg-amenu__item.is-active { background: var(--color-bg-subtle); color: var(--color-text-primary); }
-.pg-amenu__icon { display: inline-flex; color: var(--color-text-tertiary); }
+.pg-amenu__icon { display: inline-flex; color: var(--color-text-primary); } /* Figma 314:487: 20px Tabler icons, 1.25px stroke, text-primary */
 .pg-amenu__item.is-active .pg-amenu__icon { color: var(--color-text-primary); }
 .pg-amenu__text { flex: 1; }
 .pg-amenu__kbd { font: inherit; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--color-text-muted); }

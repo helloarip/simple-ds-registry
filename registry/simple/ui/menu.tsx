@@ -56,7 +56,7 @@ function MenuItem({ className, icon, shortcut, tone = "default", children, ...pr
         <span
           className={cn(
             "inline-flex [&_svg]:size-4",
-            tone === "danger" ? "text-(--color-text-negative)" : "text-(--color-text-tertiary) group-data-highlighted/item:text-(--color-text-primary)",
+            tone === "danger" ? "text-(--color-text-negative)" : "text-(--color-text-primary)",
             "group-data-disabled/item:text-(--color-text-muted)"
           )}
         >
