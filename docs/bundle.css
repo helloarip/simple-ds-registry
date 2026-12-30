@@ -2003,3 +2003,5 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 .pg-cal__cell { width: 40px; height: 40px; }
 .pg-cal__day { width: 40px; height: 40px; }
 .pg-cal__foot { margin-top: var(--spacing-5); }
+/* Date Picker · all calendar text is medium (Label styles): titles, days and Clear dates Label/M, weekdays Label/S, hint Label/M */
+.pg-cal__title, .pg-cal__day, .pg-cal__foot, .pg-cal__clear { font-weight: 500; }

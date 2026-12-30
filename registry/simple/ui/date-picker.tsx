@@ -89,7 +89,7 @@ function Calendar({ value, onSelect, range = false, months, min, max, disablePas
           const title = m.toLocaleDateString("en-US", { month: "long", year: "numeric" })
           return (
             <div key={title} className="flex flex-col gap-2">
-              <div aria-live="polite" className="flex h-8 items-center justify-center text-sm leading-5 font-semibold">{title}</div>
+              <div aria-live="polite" className="flex h-8 items-center justify-center text-sm leading-5 font-medium">{title}</div>
               <table role="grid" aria-label={title} className="m-0 border-separate border-spacing-x-0 border-spacing-y-0.5">
                 <thead>
                   <tr>{names.map((n) => <th key={n} scope="col" className="h-7 w-10 p-0 text-center text-xs leading-4 font-medium text-(--color-text-tertiary)">{n}</th>)}</tr>
@@ -137,12 +137,12 @@ function Calendar({ value, onSelect, range = false, months, min, max, disablePas
                                 if (key === "Home" || key === "End") { e.preventDefault(); const dow = (d.getDay() - weekStartsOn + 7) % 7; go(iso(addDays(d, key === "Home" ? -dow : 6 - dow))) }
                               }}
                               className={cn(
-                                "relative z-[1] box-border size-10 cursor-pointer rounded-full border-0 bg-transparent p-0 font-sans text-sm leading-5 font-semibold text-(--color-text-primary) tabular-nums outline-none",
+                                "relative z-[1] box-border size-10 cursor-pointer rounded-full border-0 bg-transparent p-0 font-sans text-sm leading-5 font-medium text-(--color-text-primary) tabular-nums outline-none",
                                 "shadow-[inset_0_0_0_1px_transparent] transition-[background-color,color,box-shadow,scale] duration-(--duration-fast) ease-(--ease-standard) not-disabled:active:scale-[0.96]",
                                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)",
                                 !picked && "not-disabled:hover:shadow-[inset_0_0_0_1px_var(--color-text-primary)]",
                                 picked && "bg-(--color-text-primary) text-(--color-bg-default)",
-                                "disabled:cursor-not-allowed disabled:font-medium disabled:text-(--color-text-muted)"
+                                "disabled:cursor-not-allowed disabled:text-(--color-text-muted)"
                               )}
                             >
                               {k}
@@ -159,10 +159,10 @@ function Calendar({ value, onSelect, range = false, months, min, max, disablePas
         })}
       </div>
       {range && (
-        <div className="mt-3 flex items-center justify-between gap-4 text-sm leading-5 text-(--color-text-tertiary)">
+        <div className="mt-3 flex items-center justify-between gap-4 text-sm leading-5 font-medium text-(--color-text-tertiary)">
           <span>{sel.length === 1 ? "Pick an end date" : "Pick a start date"}</span>
           {sel.length > 0 && (
-            <button type="button" onClick={() => onSelect?.([])} className="cursor-pointer rounded-(--radius-sm) border-0 bg-transparent p-0 font-sans text-sm leading-5 font-semibold text-(--color-text-primary) underline underline-offset-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)">
+            <button type="button" onClick={() => onSelect?.([])} className="cursor-pointer rounded-(--radius-sm) border-0 bg-transparent p-0 font-sans text-sm leading-5 font-medium text-(--color-text-primary) underline underline-offset-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)">
               Clear dates
             </button>
           )}
