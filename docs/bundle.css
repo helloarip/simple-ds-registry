@@ -1953,3 +1953,5 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 .pg-slider__tick { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--color-border-strong); }
 .pg-slider__tick.is-in { background: var(--color-bg-default); opacity: .7; }
 .pg-slider--static .pg-slider__thumb, .pg-slider--static .pg-slider__fill, .pg-slider--static.is-dragging .pg-slider__thumb, .pg-slider--static.is-dragging .pg-slider__fill { transition: none; }
+/* while dragging the thumb and fill sit exactly under the pointer: no trailing transition */
+.pg-slider.is-dragging .pg-slider__thumb, .pg-slider.is-dragging .pg-slider__fill { transition: none; }
