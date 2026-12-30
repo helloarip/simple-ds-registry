@@ -177,11 +177,7 @@ body { font-family: var(--font-sans); color: var(--color-text-primary); backgrou
 
 /* Textarea: same box, card radius, grows down */
 .pg-control--area { position: relative; height: auto; align-items: stretch; border-radius: var(--radius-container, var(--radius-md)); padding: var(--spacing-5) var(--spacing-6); font-size: 16px; line-height: 24px; }
-.pg-control__textarea { min-height: 72px; resize: none; }
-/* resize grip: Tabler slashes 16px, text-muted, in the bottom-right corner; drag to resize */
-.pg-control__grip { position: absolute; right: 6px; bottom: 4px; display: inline-flex; padding: 2px; color: var(--color-text-muted); cursor: ns-resize; touch-action: none; border-radius: var(--radius-sm); }
-.pg-control__grip:hover { color: var(--color-text-tertiary); }
-.pg-control--area:has(.pg-control__grip) .pg-control__count { right: 32px; }
+.pg-control__textarea { min-height: 72px; resize: none; } /* no resize grip: the height comes from rows */
 .pg-control--area:has(.pg-control__count) { padding-bottom: var(--spacing-9); }
 .pg-control__count { position: absolute; right: var(--spacing-6); bottom: 8px; font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); }
 
