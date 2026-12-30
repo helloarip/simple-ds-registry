@@ -461,6 +461,33 @@ async function filmSteps(stage, cancelled, cur, reduce) {
       await wait(reduce ? 10 : 70);
     }
   };
+  const menuTrig = stage.querySelector(".pg-menu-wrap__trigger > *");
+  if (menuTrig) {
+    /* Menu: hover only — resting on More opens the list, then the cursor glides down the rows (nothing is picked) */
+    const at0 = await moveTo(menuTrig);
+    if (at0 && !cancelled()) {
+      if (menuTrig.getAttribute("aria-expanded") !== "true") menuTrig.click();
+      await wait(reduce ? 120 : 420);
+      let prev = null, prevAt = null;
+      for (const it of [...document.querySelectorAll(".pg-amenu [role=menuitem]:not([aria-disabled=true])")]) {
+        if (cancelled()) break;
+        const r = it.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2;
+        place(x, y, prev ? 360 : 520);
+        await wait(reduce ? 80 : prev ? 380 : 540);
+        if (cancelled()) break;
+        if (prev) leave(prev, ...prevAt); else leave(menuTrig, ...at0);
+        for (const t of ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove", "mousemove"]) fire(it, t, x, y);
+        prev = it; prevAt = [x, y];
+        await wait(reduce ? 200 : 520);
+      }
+      if (prev) leave(prev, ...prevAt);
+    }
+    await wait(300);
+    if (!cancelled()) { place(sr.right - 40, sr.bottom - 40, 600); await wait(650); }
+    cur.classList.remove("is-in");
+    await wait(220);
+    return;
+  }
   const chartTargets = [...stage.querySelectorAll(".pg-chart__col")];
   const parts = chartTargets.length ? chartTargets : [...stage.querySelectorAll(".pg-chart__sl, .pg-chart__seg")];
   if (parts.length) {
