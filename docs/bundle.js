@@ -883,6 +883,23 @@
     var vals = isRange ? [raw[0], raw[1]] : [raw];
     var trackRef = R.useRef(null), drag = R.useRef(null);
     var dragging = R.useState(-1), setDragging = dragging[1];
+    /* liquid thumb: the knob stretches along the direction it moves, by how fast it moves, then springs back round */
+    var blobs = R.useRef([]), goo = R.useRef({ s: [0, 0], t: [0, 0], raf: 0, x: null, at: 0 });
+    function wobble(i, amt) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var g = goo.current; g.t[i] = Math.max(g.t[i], Math.min(0.4, amt));
+      if (g.raf) return;
+      (function tick() {
+        var live = false;
+        for (var k = 0; k < 2; k++) {
+          g.s[k] += (g.t[k] - g.s[k]) * 0.35; g.t[k] *= 0.84;
+          if (g.s[k] < 0.002 && g.t[k] < 0.002) { g.s[k] = 0; g.t[k] = 0; } else live = true;
+          var el = blobs.current[k]; if (el) el.style.transform = g.s[k] ? 'scale(' + (1 + g.s[k]).toFixed(3) + ',' + (1 - g.s[k] * 0.55).toFixed(3) + ')' : '';
+        }
+        g.raf = live ? requestAnimationFrame(tick) : 0;
+      })();
+    }
+    R.useEffect(function () { return function () { cancelAnimationFrame(goo.current.raf); }; }, []);
     var fmt = function (v) {
       if (props.format) return props.format(v);
       var n = Number(v).toLocaleString('en-US', { maximumFractionDigits: (String(step).split('.')[1] || '').length });
@@ -912,10 +929,17 @@
       var i = 0;
       if (isRange) { var d0 = Math.abs(v - vals[0]), d1 = Math.abs(v - vals[1]); i = d0 < d1 ? 0 : d1 < d0 ? 1 : (v < vals[0] ? 0 : 1); }
       drag.current = i; setDragging(i);
+      wobble(i, Math.min(0.3, Math.abs(pct(v) - pct(vals[i])) / 100));
       setAt(i, v);
-      var thumb = trackRef.current.parentNode.querySelectorAll('.pg-slider__thumb')[i]; if (thumb) thumb.focus();
+      var thumb = trackRef.current.parentNode.querySelectorAll('.pg-slider__thumb')[i]; if (thumb) thumb.focus({ focusVisible: false, preventScroll: true });
       e.preventDefault();
-      function move(ev) { if (drag.current != null) setAt(drag.current, valueAt(ev.clientX)); }
+      var g = goo.current; g.x = e.clientX; g.at = performance.now();
+      function move(ev) {
+        if (drag.current == null) return;
+        var now = performance.now(), dt = Math.max(8, now - g.at), vel = Math.abs(ev.clientX - g.x) / dt;
+        g.x = ev.clientX; g.at = now; wobble(drag.current, vel * 0.4);
+        setAt(drag.current, valueAt(ev.clientX));
+      }
       function up() { drag.current = null; setDragging(-1); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); }
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
     }
@@ -927,7 +951,7 @@
       else if (k === 'Home') v = isRange && i === 1 ? vals[0] + gapMin : min;
       else if (k === 'End') v = isRange && i === 0 ? vals[1] - gapMin : max;
       else return;
-      e.preventDefault(); setAt(i, v);
+      e.preventDefault(); wobble(i, 0.12); setAt(i, v);
     }
     var lo = isRange ? pct(vals[0]) : 0, hi = pct(vals[isRange ? 1 : 0]);
     var names = props.thumbLabels || (isRange ? ['Minimum', 'Maximum'] : [props.label || 'Value']);
@@ -948,7 +972,7 @@
             'aria-valuenow': v, 'aria-valuetext': fmt(v), 'aria-disabled': props.disabled || undefined,
             'aria-orientation': 'horizontal',
             onKeyDown: function (e) { if (!props.disabled) onKey(i, e); }
-          });
+          }, h('span', { className: 'pg-slider__blob', 'aria-hidden': true, ref: function (el) { blobs.current[i] = el; } }));
         })),
       props.showMinMax !== false ? h('div', { className: 'pg-slider__ends', 'aria-hidden': true }, h('span', null, fmt(min)), h('span', null, fmt(max))) : null,
       props.hint ? h('p', { className: 'pg-slider__hint' }, props.hint) : null,
