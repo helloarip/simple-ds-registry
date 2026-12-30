@@ -27,7 +27,7 @@ const closeClass =
   "-mt-1 -mr-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-(--color-text-tertiary) outline-none hover:bg-[color-mix(in_srgb,var(--color-text-primary)_6%,transparent)] hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-border-focus)"
 
 const backdropClass =
-  "fixed inset-0 z-[70] bg-[rgba(10,10,10,0.32)] transition-opacity duration-(--duration-fast) ease-(--ease-standard) data-starting-style:opacity-0 data-ending-style:opacity-0"
+  "fixed inset-0 z-[70] bg-[color-mix(in_srgb,var(--black)_32%,transparent)] transition-opacity duration-(--duration-fast) ease-(--ease-standard) data-starting-style:opacity-0 data-ending-style:opacity-0"
 
 /** A centred dialog: 32px padding, 20px title, footer buttons on the right. Esc, the close button and the backdrop close it. */
 function ModalContent({ className, title, description, footer, size = "md", hideClose = false, children, ...props }: ModalContentProps) {

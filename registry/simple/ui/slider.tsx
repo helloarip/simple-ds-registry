@@ -83,7 +83,7 @@ function Slider({ className, label, showValue = true, showMinMax = true, prefix 
       {(label || showValue) && (
         <div className="flex items-baseline justify-between gap-3">
           {label ? <span className="text-sm leading-5 font-medium text-(--color-text-secondary) group-data-disabled/slider:text-(--color-text-muted)">{label}</span> : <span />}
-          {showValue && <span className="text-sm leading-5 font-semibold whitespace-nowrap text-(--color-text-primary) tabular-nums">{text}</span>}
+          {showValue && <span className="text-sm leading-5 font-medium whitespace-nowrap text-(--color-text-primary) tabular-nums">{text}</span>}
         </div>
       )}
       <SliderPrimitive.Control {...liquid} className="mx-2.5 flex h-6 cursor-pointer touch-none items-center data-disabled:cursor-not-allowed">

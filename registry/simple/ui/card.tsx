@@ -29,7 +29,7 @@ function Card({ className, title, description, action, footer, padding = "md", n
         padding === "sm" && "p-4",
         padding === "md" && "p-6",
         padding === "none" && "overflow-hidden p-0",
-        note && "border-transparent shadow-[0_0_0_1px_rgba(10,10,10,0.04),0_2px_8px_-2px_rgba(10,10,10,0.08)]",
+        note && "border-transparent shadow-(--shadow-200)",
         !note && className
       )}
       {...(note ? {} : props)}

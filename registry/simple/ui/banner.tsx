@@ -65,7 +65,7 @@ function Banner({ className, status = "warning", appearance = "subtle", title, a
           <span data-slot="banner-mark" aria-hidden className="inline-flex shrink-0">
             {icon ??
               (appearance === "subtle" ? (
-                <span className={cn("box-border inline-flex size-10 items-center justify-center rounded-full border shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-bg-default)_70%,transparent),0_1px_2px_rgba(10,10,10,0.04)]", markTone[tone])}>
+                <span className={cn("box-border inline-flex size-10 items-center justify-center rounded-full border shadow-[inset_0_0_0_2px_var(--color-bg-default)]", markTone[tone])}>
                   <Mark className="size-5" stroke={1.5} />
                 </span>
               ) : (

@@ -64,9 +64,9 @@ function Pagination({ className, total, pageSize = 10, page: pageProp, defaultPa
         <>
           <span aria-live="polite" className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-(--color-text-muted)">
             <span>Showing</span>
-            <strong className="font-semibold text-(--color-text-secondary)">{from}–{to}</strong>
+            <strong className="font-medium text-(--color-text-secondary)">{from}–{to}</strong>
             <span>of</span>
-            <strong className="font-semibold text-(--color-text-secondary)">{total}</strong>
+            <strong className="font-medium text-(--color-text-secondary)">{total}</strong>
           </span>
           <span className="inline-flex items-center gap-0.5">{prev}{next}</span>
         </>
@@ -83,7 +83,7 @@ function Pagination({ className, total, pageSize = 10, page: pageProp, defaultPa
                 aria-label={`Page ${p}`}
                 aria-current={p === page ? "page" : undefined}
                 onClick={() => go(p)}
-                className={cn(btn, "rounded-(--radius-control)", p === page && "bg-(--color-bg-hover) font-semibold text-(--color-text-primary)")}
+                className={cn(btn, "rounded-(--radius-control)", p === page && "bg-(--color-bg-hover) font-medium text-(--color-text-primary)")}
               >
                 {p}
               </button>

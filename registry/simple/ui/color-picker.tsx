@@ -74,7 +74,7 @@ function ColorPicker({ value, defaultValue = "#313131", onValueChange, swatches 
     el.addEventListener("pointermove", move)
     el.addEventListener("pointerup", up)
   }
-  const thumb = "pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_#fff,var(--shadow-200)] transition-[scale] duration-(--duration-fast) ease-(--ease-spring)"
+  const thumb = "pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_var(--white),var(--shadow-200)] transition-[scale] duration-(--duration-fast) ease-(--ease-spring)"
   const eyedrop = async () => {
     const ED = (window as unknown as { EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper
     if (!ED) return
@@ -117,14 +117,14 @@ function ColorPicker({ value, defaultValue = "#313131", onValueChange, swatches 
                         disabled={disabled}
                         onClick={() => emit(norm(c))}
                         className={cn(
-                          "relative inline-flex size-5 cursor-pointer items-center justify-center rounded-full border-0 p-0 shadow-[inset_0_0_0_1px_rgba(10,10,10,0.08)] outline-none",
+                          "relative inline-flex size-5 cursor-pointer items-center justify-center rounded-full border-0 p-0 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--black)_8%,transparent)] outline-none",
                           "after:pointer-events-none after:absolute after:-inset-[3px] after:rounded-full after:border after:border-(--color-border-focus) after:opacity-0 after:transition-opacity after:duration-(--duration-fast)",
                           "hover:after:opacity-100 focus-visible:after:opacity-100",
                           on && "after:opacity-100"
                         )}
                         style={{ background: c }}
                       >
-                        {on && <IconCheck className="size-3" stroke={2.5} style={{ color: toHsv(c).v > 0.7 && toHsv(c).s < 0.5 ? "#000" : "#fff" }} />}
+                        {on && <IconCheck className="size-3" stroke={2.5} style={{ color: toHsv(c).v > 0.7 && toHsv(c).s < 0.5 ? "var(--black)" : "var(--white)" }} />}
                       </button>
                     )
                   })}
@@ -147,7 +147,7 @@ function ColorPicker({ value, defaultValue = "#313131", onValueChange, swatches 
               if (k) { e.preventDefault(); setFromHsv({ ...hsv, s: Math.min(1, Math.max(0, hsv.s + k[0])), v: Math.min(1, Math.max(0, hsv.v + k[1])) }) }
             }}
             className="relative h-36 w-full cursor-crosshair touch-none rounded-xl outline-none focus-visible:shadow-[0_0_0_2px_var(--color-border-focus)]"
-            style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${toHex(hsv.h, 1, 1)})` }}
+            style={{ background: `linear-gradient(to top, var(--black), transparent), linear-gradient(to right, var(--white), ${toHex(hsv.h, 1, 1)})` }}
           >
             <span className={thumb} style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }} />
           </div>
@@ -169,7 +169,7 @@ function ColorPicker({ value, defaultValue = "#313131", onValueChange, swatches 
             <span className={cn(thumb, "top-1/2")} style={{ left: `${(hsv.h / 360) * 100}%`, background: toHex(hsv.h, 1, 1) }} />
           </div>
           <div className="flex items-center gap-1">
-            <span aria-hidden className="size-8 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgba(10,10,10,0.08)]" style={{ background: hex }} />
+            <span aria-hidden className="size-8 shrink-0 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--black)_8%,transparent)]" style={{ background: hex }} />
             <label className="flex h-8 w-[130px] min-w-0 items-center gap-1 rounded-full border border-(--color-border-strong) pr-1 pl-3 focus-within:border-(--color-border-focus)">
               <span className="sr-only">Hex code</span>
               <input

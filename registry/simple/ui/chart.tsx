@@ -17,7 +17,7 @@ const TONES: Record<Tone, { fill: string; edge: string; halo: string }> = {
 }
 const ORDER: Tone[] = ["blue", "violet", "lavender", "sky", "neutral"]
 const toneOf = (t: Tone | undefined, i: number) => TONES[t ?? ORDER[i % ORDER.length]]
-const HATCH = "repeating-linear-gradient(120deg, rgba(255,255,255,.3) 0 3px, transparent 3px 7.5px)"
+const HATCH = "repeating-linear-gradient(120deg, var(--color-overlay-hatch) 0 3px, transparent 3px 7.5px)"
 
 export type ChartDatum = { label: string; value: number; tone?: Tone }
 export type ChartSeries = { name: string; values: number[]; tone?: Tone }
@@ -163,7 +163,7 @@ function Pie({ data = [], total, totalLabel, format }: ChartProps) {
           <p className="m-0 text-2xl leading-8 font-medium tracking-[-0.005em] text-(--color-text-primary)">{format ? format(shownTotal) : shownTotal}</p>
         </div>
         {tip && (
-          <div role="tooltip" className="pointer-events-none absolute z-[2] -translate-x-1/2 translate-y-[calc(-100%+2px)] rounded-full bg-(--color-text-primary) px-2 py-0.5 text-xs leading-4 font-medium whitespace-nowrap text-(--color-bg-default) shadow-[0_0_0_1px_rgba(10,10,10,.04),0_8px_20px_-6px_rgba(10,10,10,.12)]"
+          <div role="tooltip" className="pointer-events-none absolute z-[2] -translate-x-1/2 translate-y-[calc(-100%+2px)] rounded-full bg-(--color-text-primary) px-2 py-0.5 text-xs leading-4 font-medium whitespace-nowrap text-(--color-bg-default) shadow-(--shadow-300)"
             style={{ left: tip.mid[0], top: tip.mid[1] }}>
             {tip.d.label}
           </div>
@@ -204,7 +204,7 @@ function Plot({ kind, labels = [], series = [], max: maxProp, ticks = 5, highlig
     <div className="relative w-[312px] max-w-full">
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block h-auto max-w-full overflow-visible" role="img"
         aria-label={series.map((s) => `${s.name}: ${labels.map((l, i) => `${l} ${s.values[i]}`).join(", ")}`).join(". ")}>
-        <defs><pattern id={id} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width={2.4} height={6} fill="rgba(255,255,255,.3)" /></pattern></defs>
+        <defs><pattern id={id} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width={2.4} height={6} fill="var(--color-overlay-hatch)" /></pattern></defs>
         {Array.from({ length: ticks + 1 }, (_, t) => {
           const v = (max / ticks) * t, y = Y(v)
           return (

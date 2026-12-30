@@ -85,7 +85,7 @@ function Table<Row extends Record<string, unknown>>({
       c.align === "center" && "text-center",
       pins[i] !== undefined && "sticky z-[1] bg-(--color-bg-default)",
       i === lastPin && "border-r border-(--color-border-subtle)",
-      i === lastPin && scrolled && "shadow-[6px_0_8px_-6px_rgba(10,10,10,0.14)]",
+      i === lastPin && scrolled && "shadow-[6px_0_8px_-6px_color-mix(in_srgb,var(--black)_14%,transparent)]",
       head && "h-10 border-b border-(--color-border-default) bg-(--color-bg-default) text-xs leading-4 font-medium text-(--color-text-tertiary)"
     )
   return (

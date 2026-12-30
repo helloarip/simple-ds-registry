@@ -79,7 +79,7 @@ function Combobox({ options, value, defaultValue, onValueChange, placeholder = "
                   value={o}
                   className="flex h-10 cursor-pointer items-center gap-3 rounded-(--radius-nested) px-3 text-sm leading-5 font-medium text-(--color-text-secondary) outline-none select-none data-highlighted:bg-(--color-bg-subtle) data-highlighted:text-(--color-text-primary) data-selected:text-(--color-text-primary)"
                 >
-                  {o.prefix && <span className="min-w-8 shrink-0 font-semibold text-(--color-text-primary) tabular-nums">{o.prefix}</span>}
+                  {o.prefix && <span className="min-w-8 shrink-0 font-medium text-(--color-text-primary) tabular-nums">{o.prefix}</span>}
                   <span className="min-w-0 flex-1 truncate">{o.label}</span>
                   {o.suffix && <span className="shrink-0 text-(--color-text-muted) tabular-nums">{o.suffix}</span>}
                   <ComboboxPrimitive.ItemIndicator className="inline-flex text-(--color-bg-brand)">
