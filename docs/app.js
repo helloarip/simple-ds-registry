@@ -172,7 +172,7 @@ const GROUP_OF = {
 };
 const GROUPS = ["Appearance", "Content", "State"];
 function playControls(pl) {
-  const text = typeof pl.children === "string" ? [{ p: "children", l: pl.c === "Banner" ? "Message" : "Label", t: "text", d: pl.children }] : [];
+  const text = typeof pl.children === "string" && pl.c !== "Chip" ? [{ p: "children", l: pl.c === "Banner" ? "Message" : "Label", t: "text", d: pl.children }] : [];
   return [...text, ...pl.controls];
 }
 function playProps(pl, vals) {
