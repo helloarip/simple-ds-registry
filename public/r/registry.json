@@ -1063,7 +1063,8 @@
       "title": "Textarea",
       "description": "A multi-line text input that starts at 72px and resizes vertically.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "@tabler/icons-react"
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/helloarip/simple-ds-registry/main/public/r/theme.json",

@@ -232,16 +232,29 @@
     var count = props.value != null ? String(props.value).length : countState[0];
     var describedBy = (props.error || props.hint) ? id + '-msg' : undefined;
     function onChange(e) { countState[1](e.target.value.length); if (props.onChange) props.onChange(e); }
+    /* resize handle: a Tabler GripHorizontal in the corner instead of the browser's own grip, so it looks the same
+       everywhere; drag it up or down to change the height (never below the min height) */
+    var taRef = window.React.useRef(null);
+    function startResize(e) {
+      var ta = taRef.current; if (!ta || props.disabled) return;
+      e.preventDefault();
+      var y0 = e.clientY, h0 = ta.getBoundingClientRect().height, min = parseFloat(getComputedStyle(ta).minHeight) || 72;
+      var el = e.currentTarget; if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      function move(ev) { ta.style.height = Math.max(min, h0 + ev.clientY - y0) + 'px'; }
+      function up() { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); }
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    }
     var control = h('div', {
       className: cx('pg-control', 'pg-control--area', props.error && 'is-error', props.disabled && 'is-disabled', props.className)
     },
       h('textarea', {
-        id: id, className: 'pg-control__input pg-control__textarea', rows: props.rows || 4,
+        id: id, ref: taRef, className: 'pg-control__input pg-control__textarea', rows: props.rows || 4,
         placeholder: props.placeholder, value: props.value, defaultValue: props.defaultValue,
         onChange: onChange, disabled: props.disabled, required: props.required, name: props.name, maxLength: props.maxLength,
         'aria-invalid': props.error ? true : undefined, 'aria-describedby': describedBy
       }),
-      props.maxLength ? h('span', { className: 'pg-control__count', 'aria-live': 'polite' }, count + ' / ' + props.maxLength) : null
+      props.maxLength ? h('span', { className: 'pg-control__count', 'aria-live': 'polite' }, count + ' / ' + props.maxLength) : null,
+      props.resize === false || props.disabled ? null : h('span', { className: 'pg-control__grip', 'aria-hidden': true, onPointerDown: startResize }, h(Icons.GripHorizontal, { size: 16 }))
     );
     return FieldShell({ id: id, label: props.label, hint: props.hint, error: props.error, required: props.required, block: props.block }, control);
   }
