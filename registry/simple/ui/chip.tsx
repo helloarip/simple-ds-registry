@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils"
 
 const chipClass = (size: "sm" | "md") =>
   cn(
-    "box-border inline-flex items-center gap-0.5 rounded-(--radius-control) border border-(--color-border-default) bg-(--color-bg-default) px-3 font-sans text-sm leading-5 font-medium whitespace-nowrap text-(--color-text-secondary) no-underline outline-none",
+    "box-border inline-flex items-center gap-0.5 rounded-(--radius-control) border border-(--color-border-default) bg-(--color-bg-default) font-sans font-medium whitespace-nowrap text-(--color-text-secondary) no-underline outline-none",
     "transition-[border-color,background-color,color] duration-(--duration-fast) ease-(--ease-standard) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)",
     "[&_svg]:size-4",
-    size === "sm" ? "h-[26px]" : "h-8"
+    size === "sm" ? "h-6 px-2 text-xs leading-4 data-pressed:pl-1" : "h-8 px-3 text-sm leading-5"
   )
 const interactive = "cursor-pointer hover:border-(--color-border-strong) hover:text-(--color-text-primary)"
 const disabledClass = "data-disabled:cursor-not-allowed data-disabled:border-(--color-border-subtle) data-disabled:bg-(--color-bg-subtle) data-disabled:text-(--color-text-muted)"
@@ -20,7 +20,7 @@ type ChipProps = Omit<Toggle.Props, "children"> & {
   children: React.ReactNode
   /** A 16px icon before the label. */
   icon?: React.ReactNode
-  /** sm = 28px, md = 32px (default). */
+  /** sm = 24px with 12px text, md = 32px with 14px text (default). */
   size?: "sm" | "md"
   /** Adds an X button; for chips that stand for chosen values. The chip is then not a toggle. */
   onRemove?: React.MouseEventHandler<HTMLButtonElement>

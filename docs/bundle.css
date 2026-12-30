@@ -243,7 +243,8 @@ body { font-family: var(--font-sans); color: var(--color-text-primary); backgrou
   transition: border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 button.pg-chip, a.pg-chip { cursor: pointer; text-decoration: none; }
-.pg-chip--sm { height: 26px; padding: 0 var(--spacing-5); font-size: 14px; line-height: 20px; }
+.pg-chip--sm { height: 24px; padding: 0 var(--spacing-3); font-size: 12px; line-height: 16px; } /* Figma 25:101 Small: 24px, 8px sides, Label/S 12/16 */
+.pg-chip--sm.is-selected { padding-left: var(--spacing-1); } /* check side 4px */
 .pg-chip--md { height: 32px; padding: 0 var(--spacing-5); font-size: 14px; line-height: 20px; }
 .pg-chip__icon { display: inline-flex; color: var(--color-text-tertiary); }
 .pg-chip__icon svg, .pg-chip__check svg { width: 16px; height: 16px; }
