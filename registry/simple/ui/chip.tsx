@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils"
 
 const chipClass = (size: "sm" | "md") =>
   cn(
-    "box-border inline-flex items-center gap-1 rounded-(--radius-control) border border-(--color-border-default) bg-(--color-bg-default) px-3 font-sans text-sm leading-5 font-medium whitespace-nowrap text-(--color-text-secondary) no-underline outline-none",
+    "box-border inline-flex items-center gap-0.5 rounded-(--radius-control) border border-(--color-border-default) bg-(--color-bg-default) px-3 font-sans text-sm leading-5 font-medium whitespace-nowrap text-(--color-text-secondary) no-underline outline-none",
     "transition-[border-color,background-color,color] duration-(--duration-fast) ease-(--ease-standard) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)",
     "[&_svg]:size-4",
-    size === "sm" ? "h-7" : "h-8"
+    size === "sm" ? "h-[26px]" : "h-8"
   )
 const interactive = "cursor-pointer hover:border-(--color-border-strong) hover:text-(--color-text-primary)"
 const disabledClass = "data-disabled:cursor-not-allowed data-disabled:border-(--color-border-subtle) data-disabled:bg-(--color-bg-subtle) data-disabled:text-(--color-text-muted)"
@@ -58,7 +58,7 @@ function Chip({ className, children, icon, size = "md", onRemove, disabled, ...p
       )}
       {...props}
     >
-      <span className="hidden text-(--color-bg-brand) group-data-pressed/chip:inline-flex group-data-disabled/chip:text-(--color-text-muted)">
+      <span className="hidden text-(--color-text-primary) group-data-pressed/chip:inline-flex group-data-disabled/chip:text-(--color-text-muted)">
         <IconCheck stroke={1.875} />
       </span>
       {icon && <span className="inline-flex text-(--color-text-tertiary) group-data-pressed/chip:hidden">{icon}</span>}
