@@ -1935,3 +1935,10 @@ button.pg-thought__row:focus-visible { outline: 2px solid var(--color-border-foc
 @media (prefers-reduced-motion:reduce){.pg-chart__tip{animation:none}}
 
 .pg-chart__seg,.pg-chart__row,.pg-chart__sl{cursor:pointer}
+
+/* Chip click: a quick press (scale .96 on 120ms) and the check slides in when it turns on */
+.pg-chip { transition: border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
+button.pg-chip:active:not(:disabled) { transform: scale(.96); }
+.pg-chip.is-selected .pg-chip__check { overflow: hidden; animation: pg-chip-check var(--duration-moderate) var(--ease-spring) both; }
+@keyframes pg-chip-check { from { max-width: 0; opacity: 0; transform: scale(.6); } to { max-width: 16px; opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { button.pg-chip:active:not(:disabled) { transform: none; } .pg-chip.is-selected .pg-chip__check { animation: none; } }

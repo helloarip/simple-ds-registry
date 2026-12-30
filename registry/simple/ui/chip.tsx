@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 const chipClass = (size: "sm" | "md") =>
   cn(
     "box-border inline-flex items-center gap-0.5 rounded-(--radius-control) border border-(--color-border-default) bg-(--color-bg-default) font-sans font-medium whitespace-nowrap text-(--color-text-secondary) no-underline outline-none",
-    "transition-[border-color,background-color,color] duration-(--duration-fast) ease-(--ease-standard) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)",
+    "transition-[border-color,background-color,color,transform] duration-(--duration-fast) ease-(--ease-standard) motion-safe:active:scale-[.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)",
     "[&_svg]:size-4",
     size === "sm" ? "h-6 px-2 text-xs leading-4 data-pressed:pl-1" : "h-8 px-3 text-sm leading-5"
   )

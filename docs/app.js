@@ -571,6 +571,12 @@ async function filmSteps(stage, cancelled, cur, reduce) {
   cur.classList.remove("is-in");
   await wait(220);
 }
+/* several toggle components in a row (Chip page): each click flips its own selected state */
+function ToggleRow({ C, E, props, first }) {
+  const [on, setOn] = useState(first ? [E.values[0]] : []);
+  const { selected, ...rest } = props;
+  return /* @__PURE__ */ h("div", { className: "wb-each", style: { gap: E.gap } }, E.values.map((v) => /* @__PURE__ */ h(C, { key: v, ...rest, selected: on.includes(v), onClick: () => setOn(on.includes(v) ? on.filter((x) => x !== v) : [...on, v]) }, v)));
+}
 function Workbench({ p, SEQ, idx }) {
   const [view, setView] = useState("preview");
   useEffect(() => {
@@ -626,7 +632,18 @@ function Workbench({ p, SEQ, idx }) {
     const label = kc ? vals.children ? kc.on : kc.off : vals.children !== void 0 ? vals.children : pl.children;
     const tip2 = pl.tooltip ? props2[pl.tooltip] : null;
     const E = pl.each;
-    const one = E ? `<div style={{ display: 'flex', gap: ${E.gap} }}>
+    const tAttrs = Object.entries(props2).filter(([k2]) => k2 !== "selected").map(([k2, v2]) => " " + attr(k2, v2)).join("");
+    const one = E && E.toggle ? `function Example() {
+  const [on, setOn] = React.useState(${JSON.stringify(vals.selected ? [E.values[0]] : []).replace(/"/g, "'")});
+  const toggle = (v) => setOn(on.includes(v) ? on.filter((x) => x !== v) : [...on, v]);
+  return (
+    <div style={{ display: 'flex', gap: ${E.gap} }}>
+      {${JSON.stringify(E.values).replace(/"/g, "'").replace(/,/g, ", ")}.map((v) => (
+        <${pl.c} key={v}${tAttrs} selected={on.includes(v)} onClick={() => toggle(v)}>{v}</${pl.c}>
+      ))}
+    </div>
+  );
+}` : E ? `<div style={{ display: 'flex', gap: ${E.gap} }}>
 ${E.values.map((v) => "  " + playCode(pl, { [E.p]: v, ...props2 })).join("\n")}
 </div>` : playCode({ ...pl, children: isEl(label) ? "\n  " + elCode(label) + "\n" : label }, props2);
     const bare = tip2 ? `<Tooltip content=${JSON.stringify(tip2)}>
@@ -672,7 +689,7 @@ ${v.map((x) => "  " + lit(x)).join(",\n")}
     full = `const { ${[.../* @__PURE__ */ new Set([...tip2 ? ["Tooltip"] : [], pl.c, ...[...code2.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]).filter((n) => DS[n] && n !== pl.c && n !== "Icons")]), ...code2.includes("Icons.") ? ["Icons"] : []].join(", ")} } = window.SimpleDS;
 
 ${decl}${code2}`;
-    stage = /* @__PURE__ */ h("div", { className: "in" + (pl.center ? " is-center" : "") + (upBusy ? " is-up-loading" : ""), "data-shape": round ? "rounded" : "square", style: pl.width ? { width: pl.width, maxWidth: "100%" } : null }, pl.frame ? /* @__PURE__ */ h("div", { className: "wb-frame" }, /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps }))) : /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, E ? /* @__PURE__ */ h("div", { className: "wb-each", style: { gap: E.gap } }, E.values.map((v) => /* @__PURE__ */ h(C, { key: v, ...liveProps, ...{ [E.p]: v } }))) : tip2 ? /* @__PURE__ */ h(DS.Tooltip, { content: tip2 }, /* @__PURE__ */ h(C, { ...liveProps })) : kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps })));
+    stage = /* @__PURE__ */ h("div", { className: "in" + (pl.center ? " is-center" : "") + (upBusy ? " is-up-loading" : ""), "data-shape": round ? "rounded" : "square", style: pl.width ? { width: pl.width, maxWidth: "100%" } : null }, pl.frame ? /* @__PURE__ */ h("div", { className: "wb-frame" }, /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps }))) : /* @__PURE__ */ h(Boundary, { key: JSON.stringify(vals) + k }, E && E.toggle ? /* @__PURE__ */ h(ToggleRow, { C, E, props: liveProps, first: !!vals.selected }) : E ? /* @__PURE__ */ h("div", { className: "wb-each", style: { gap: E.gap } }, E.values.map((v) => /* @__PURE__ */ h(C, { key: v, ...liveProps, ...{ [E.p]: v } }))) : tip2 ? /* @__PURE__ */ h(DS.Tooltip, { content: tip2 }, /* @__PURE__ */ h(C, { ...liveProps })) : kids ? /* @__PURE__ */ h(C, { ...liveProps }, kids) : /* @__PURE__ */ h(C, { ...liveProps })));
   } else {
     const C = ex.C;
     full = fullCode(p.name, ex.code);
