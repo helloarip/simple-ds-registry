@@ -1957,3 +1957,37 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 .pg-slider.is-dragging .pg-slider__thumb, .pg-slider.is-dragging .pg-slider__fill { transition: none; }
 /* while dragging the knob keeps its plain look: no ring, no focus edge */
 .pg-slider__thumb.is-active .pg-slider__blob, .pg-slider__thumb.is-active:focus-visible .pg-slider__blob { border-color: var(--color-border-strong); box-shadow: var(--shadow-100); }
+
+/* ---------- Date Picker · Airbnb-style calendar ----------
+   One or two months side by side (a range shows two), titles centred over each month,
+   ‹ at the top left and › at the top right; 48px day cells; other months' days left blank;
+   past or blocked days in text-muted; picked days are a solid ink circle; the range is a
+   bg-subtle band rounded (radius-md) where a row or month starts or ends; hover is a 1px ink ring. */
+.pg-cal { position: fixed; max-width: none; padding: var(--spacing-8) var(--spacing-8) var(--spacing-6); }
+.pg-cal__months { display: flex; gap: var(--spacing-12); }
+.pg-cal__month { display: flex; flex-direction: column; gap: var(--spacing-6); }
+.pg-cal__title { height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-text-primary); }
+.pg-cal__nav { position: absolute; top: var(--spacing-8); color: var(--color-text-primary); }
+.pg-cal__nav--prev { left: var(--spacing-8); }
+.pg-cal__nav--next { right: var(--spacing-8); }
+.pg-cal__nav:disabled { color: var(--color-text-muted); background: none; opacity: .5; }
+.pg-cal__grid { border-collapse: separate; border-spacing: 0 2px; margin: 0; }
+.pg-cal__wd { width: 48px; height: 32px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); }
+.pg-cal__cell { padding: 0; width: 48px; height: 48px; }
+.pg-cal__cell.is-between::before, .pg-cal__cell.is-start::before, .pg-cal__cell.is-end::before { top: 0; bottom: 0; background: var(--color-bg-subtle); }
+[data-theme=dark] .pg-cal__cell.is-between::before, [data-theme=dark] .pg-cal__cell.is-start::before, [data-theme=dark] .pg-cal__cell.is-end::before { background: var(--color-bg-hover); }
+.pg-cal__cell.is-between.is-row-start::before { border-top-left-radius: var(--radius-md); border-bottom-left-radius: var(--radius-md); }
+.pg-cal__cell.is-between.is-row-end::before { border-top-right-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); }
+.pg-cal__cell.is-start.is-row-end::before, .pg-cal__cell.is-end.is-row-start::before { display: none; }
+.pg-cal__day { width: 48px; height: 48px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-primary); box-shadow: inset 0 0 0 1px transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.pg-cal__day:hover:not(:disabled):not(.is-selected), .is-between > .pg-cal__day:hover:not(:disabled) { background: transparent; box-shadow: inset 0 0 0 1px var(--color-text-primary); }
+.pg-cal__day:disabled { color: var(--color-text-muted); text-decoration: none; opacity: 1; font-weight: 500; }
+.pg-cal__day.is-today::after { display: none; }
+.pg-cal__day.is-selected { background: var(--color-text-primary); color: var(--color-bg-default); }
+.pg-cal__day:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.pg-cal__month.is-next { animation: pg-cal-next var(--duration-moderate) var(--ease-spring); }
+.pg-cal__month.is-prev { animation: pg-cal-prev var(--duration-moderate) var(--ease-spring); }
+.pg-cal__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-6); margin: var(--spacing-6) 0 0; font-size: 14px; line-height: 20px; color: var(--color-text-tertiary); text-align: left; }
+.pg-cal__clear { padding: 0; border: 0; background: none; font: 600 14px/20px var(--font-sans); color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: var(--radius-sm); }
+.pg-cal__clear:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pg-cal__month.is-next, .pg-cal__month.is-prev { animation: none; } }

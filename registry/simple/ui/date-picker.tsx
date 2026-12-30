@@ -18,8 +18,12 @@ type CalendarProps = {
   value?: ISO | ISO[] | null
   onSelect?: (value: ISO | ISO[]) => void
   range?: boolean
+  /** Months side by side: 2 (default for a range) or 1. */
+  months?: 1 | 2
   min?: ISO
   max?: ISO
+  /** Blocks every day before today. */
+  disablePast?: boolean
   isDateDisabled?: (iso: ISO) => boolean
   /** 0 = Sunday (default), 1 = Monday. */
   weekStartsOn?: 0 | 1
@@ -28,22 +32,41 @@ type CalendarProps = {
   className?: string
 }
 
-/** A month grid of 36px round days. Arrows move by day and week, Page Up/Down by month, Enter picks. */
-function Calendar({ value, onSelect, range = false, min, max, isDateDisabled, weekStartsOn = 0, today: todayProp, className }: CalendarProps) {
+const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
+
+/**
+ * Airbnb-style calendar: one or two months side by side, 48px round days, other months' days left blank,
+ * past or blocked days muted, picked days a solid ink circle, the range a bg-subtle band rounded at row ends.
+ * Arrows move by day and week, Page Up/Down by month, Enter picks.
+ */
+function Calendar({ value, onSelect, range = false, months, min, max, disablePast = false, isDateDisabled, weekStartsOn = 0, today: todayProp, className }: CalendarProps) {
   const today = todayProp ?? iso(new Date())
+  const lowest = disablePast && (!min || min < today) ? today : min
+  const count = months ?? (range ? 2 : 1)
   const sel = (Array.isArray(value) ? value : value ? [value] : []).filter(Boolean) as ISO[]
-  const [focus, setFocus] = React.useState<ISO>(sel[0] ?? today)
+  const [focus, setFocus] = React.useState<ISO>(sel[0] ?? (lowest && today < lowest ? lowest : today))
+  const [view, setView] = React.useState(() => monthStart(parse(focus)))
   const [hover, setHover] = React.useState<ISO | null>(null)
-  const month = parse(focus)
-  const first = new Date(month.getFullYear(), month.getMonth(), 1)
-  const start = addDays(first, -((first.getDay() - weekStartsOn + 7) % 7))
-  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i))
-  const weeks = Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7)).filter((w, i) => i < 5 || w.some((d) => d.getMonth() === month.getMonth()))
+  const shown = Array.from({ length: count }, (_, i) => new Date(view.getFullYear(), view.getMonth() + i, 1))
+  const lastShown = shown[shown.length - 1]
   const names = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + weekStartsOn + i).toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2))
-  const off = (s: ISO) => (min && s < min) || (max && s > max) || !!isDateDisabled?.(s)
-  const grid = React.useRef<HTMLTableElement>(null)
+  const off = (s: ISO) => !!((lowest && s < lowest) || (max && s > max) || isDateDisabled?.(s))
+  const root = React.useRef<HTMLDivElement>(null)
+  const go = (s: ISO) => {
+    const m = monthStart(parse(s))
+    if (m < view) setView(m)
+    else if (m > lastShown) setView(new Date(m.getFullYear(), m.getMonth() - (count - 1), 1))
+    setFocus(s)
+  }
+  const page = (n: number) => {
+    const nv = new Date(view.getFullYear(), view.getMonth() + n, 1)
+    setView(nv)
+    const end = new Date(nv.getFullYear(), nv.getMonth() + count, 0)
+    const f = parse(focus)
+    if (f < nv || f > end) setFocus(iso(n > 0 ? nv : end))
+  }
   React.useEffect(() => {
-    if (grid.current?.contains(document.activeElement)) grid.current.querySelector<HTMLButtonElement>(`[data-iso="${focus}"]`)?.focus()
+    if (root.current?.contains(document.activeElement)) root.current.querySelector<HTMLButtonElement>(`[data-iso="${focus}"]`)?.focus()
   }, [focus])
   const pick = (s: ISO) => {
     if (off(s)) return
@@ -52,74 +75,99 @@ function Calendar({ value, onSelect, range = false, min, max, isDateDisabled, we
     onSelect?.(s < sel[0] ? [s, sel[0]] : [sel[0], s])
   }
   const [lo, hi] = range && sel.length === 1 && hover ? [sel[0], hover].sort() : [sel[0], sel[1] ?? sel[0]]
-  const nav = "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-(--color-text-secondary) outline-none hover:bg-(--color-bg-hover) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-(--color-border-focus)"
+  const nav = "absolute top-6 inline-flex size-8 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-(--color-text-primary) outline-none not-disabled:hover:bg-(--color-bg-hover) focus-visible:outline-2 focus-visible:outline-(--color-border-focus) disabled:cursor-not-allowed disabled:text-(--color-text-muted) disabled:opacity-50"
+  const band = "before:absolute before:inset-0 before:bg-(--color-bg-subtle) in-data-[theme=dark]:before:bg-(--color-bg-hover)"
   return (
-    <div data-slot="calendar" className={cn("w-max p-3 font-sans text-(--color-text-primary)", className)}>
-      <div className="mb-2 flex items-center justify-between">
-        <button type="button" aria-label="Previous month" className={nav} onClick={() => setFocus(iso(addMonths(month, -1)))}><IconChevronLeft className="size-4" stroke={1.875} /></button>
-        <span aria-live="polite" className="text-sm leading-5 font-semibold">{month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
-        <button type="button" aria-label="Next month" className={nav} onClick={() => setFocus(iso(addMonths(month, 1)))}><IconChevronRight className="size-4" stroke={1.875} /></button>
+    <div ref={root} data-slot="calendar" className={cn("relative w-max px-6 pt-6 pb-4 font-sans text-(--color-text-primary)", className)} onMouseLeave={() => setHover(null)}>
+      <button type="button" aria-label="Previous month" disabled={!!lowest && view <= monthStart(parse(lowest))} className={cn(nav, "left-6")} onClick={() => page(-1)}><IconChevronLeft className="size-4" stroke={1.875} /></button>
+      <button type="button" aria-label="Next month" disabled={!!max && lastShown >= monthStart(parse(max))} className={cn(nav, "right-6")} onClick={() => page(1)}><IconChevronRight className="size-4" stroke={1.875} /></button>
+      <div className="flex gap-16">
+        {shown.map((m) => {
+          const last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()
+          const lead = (m.getDay() - weekStartsOn + 7) % 7
+          const weeks = Math.ceil((lead + last) / 7)
+          const title = m.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+          return (
+            <div key={title} className="flex flex-col gap-4">
+              <div aria-live="polite" className="flex h-8 items-center justify-center text-base leading-6 font-semibold">{title}</div>
+              <table role="grid" aria-label={title} className="m-0 border-separate border-spacing-x-0 border-spacing-y-0.5">
+                <thead>
+                  <tr>{names.map((n) => <th key={n} scope="col" className="h-8 w-12 p-0 text-center text-xs leading-4 font-medium text-(--color-text-tertiary)">{n}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {Array.from({ length: weeks }, (_, w) => (
+                    <tr key={w}>
+                      {Array.from({ length: 7 }, (_, c) => {
+                        const k = w * 7 + c - lead + 1
+                        if (k < 1 || k > last) return <td key={c} className="size-12 p-0" />
+                        const d = new Date(m.getFullYear(), m.getMonth(), k)
+                        const s = iso(d)
+                        const picked = s === lo || s === hi ? sel.includes(s) || s === hover : false
+                        const both = range && lo && hi && lo !== hi
+                        const inside = both && s > lo && s < hi
+                        const rowStart = c === 0 || k === 1
+                        const rowEnd = c === 6 || k === last
+                        return (
+                          <td
+                            key={c}
+                            className={cn(
+                              "relative size-12 p-0 text-center",
+                              inside && band,
+                              inside && rowStart && "before:rounded-l-(--radius-md)",
+                              inside && rowEnd && "before:rounded-r-(--radius-md)",
+                              both && s === lo && !rowEnd && cn(band, "before:left-1/2"),
+                              both && s === hi && !rowStart && cn(band, "before:right-1/2")
+                            )}
+                          >
+                            <button
+                              type="button"
+                              data-iso={s}
+                              tabIndex={s === focus ? 0 : -1}
+                              disabled={off(s)}
+                              aria-pressed={picked}
+                              aria-current={s === today ? "date" : undefined}
+                              aria-label={d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+                              onClick={() => { setFocus(s); pick(s) }}
+                              onMouseEnter={() => setHover(s)}
+                              onKeyDown={(e) => {
+                                const key = e.key
+                                const step = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : key === "ArrowUp" ? -7 : key === "ArrowDown" ? 7 : 0
+                                if (step) { e.preventDefault(); go(iso(addDays(d, step))) }
+                                if (key === "PageUp" || key === "PageDown") { e.preventDefault(); go(iso(addMonths(d, key === "PageUp" ? -1 : 1))) }
+                                if (key === "Home" || key === "End") { e.preventDefault(); const dow = (d.getDay() - weekStartsOn + 7) % 7; go(iso(addDays(d, key === "Home" ? -dow : 6 - dow))) }
+                              }}
+                              className={cn(
+                                "relative z-[1] box-border size-12 cursor-pointer rounded-full border-0 bg-transparent p-0 font-sans text-sm leading-5 font-semibold text-(--color-text-primary) tabular-nums outline-none",
+                                "shadow-[inset_0_0_0_1px_transparent] transition-[background-color,color,box-shadow,scale] duration-(--duration-fast) ease-(--ease-standard) not-disabled:active:scale-[0.96]",
+                                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)",
+                                !picked && "not-disabled:hover:shadow-[inset_0_0_0_1px_var(--color-text-primary)]",
+                                picked && "bg-(--color-text-primary) text-(--color-bg-default)",
+                                "disabled:cursor-not-allowed disabled:font-medium disabled:text-(--color-text-muted)"
+                              )}
+                            >
+                              {k}
+                            </button>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        })}
       </div>
-      <table ref={grid} role="grid" className="m-0 border-collapse border-spacing-0" onMouseLeave={() => setHover(null)}>
-        <thead>
-          <tr>{names.map((n) => <th key={n} scope="col" className="h-7 w-9 p-0 text-center text-xs leading-4 font-medium text-(--color-text-tertiary)">{n}</th>)}</tr>
-        </thead>
-        <tbody>
-          {weeks.map((w, wi) => (
-            <tr key={wi}>
-              {w.map((d) => {
-                const s = iso(d)
-                const outside = d.getMonth() !== month.getMonth()
-                const picked = sel.includes(s)
-                const inRange = range && lo && hi && lo !== hi && s >= lo && s <= hi
-                return (
-                  <td
-                    key={s}
-                    className={cn(
-                      "relative py-px text-center",
-                      inRange && "before:absolute before:inset-x-0 before:inset-y-px before:bg-(--color-bg-hover)",
-                      inRange && s === lo && "before:left-1/2",
-                      inRange && s === hi && "before:right-1/2"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      data-iso={s}
-                      tabIndex={s === focus ? 0 : -1}
-                      disabled={!!off(s)}
-                      aria-pressed={picked}
-                      aria-current={s === today ? "date" : undefined}
-                      aria-label={d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
-                      onClick={() => { setFocus(s); pick(s) }}
-                      onMouseEnter={() => setHover(s)}
-                      onKeyDown={(e) => {
-                        const k = e.key
-                        const move = k === "ArrowLeft" ? -1 : k === "ArrowRight" ? 1 : k === "ArrowUp" ? -7 : k === "ArrowDown" ? 7 : 0
-                        if (move) { e.preventDefault(); setFocus(iso(addDays(d, move))) }
-                        if (k === "PageUp" || k === "PageDown") { e.preventDefault(); setFocus(iso(addMonths(d, k === "PageUp" ? -1 : 1))) }
-                        if (k === "Home" || k === "End") { e.preventDefault(); const dow = (d.getDay() - weekStartsOn + 7) % 7; setFocus(iso(addDays(d, k === "Home" ? -dow : 6 - dow))) }
-                      }}
-                      className={cn(
-                        "relative z-[1] box-border size-9 cursor-pointer rounded-full border-0 bg-transparent p-0 font-sans text-sm leading-5 font-medium text-(--color-text-primary) tabular-nums outline-none",
-                        "transition-[background-color,color,scale] duration-(--duration-fast) ease-(--ease-standard) not-disabled:active:scale-[0.96]",
-                        "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-border-focus)",
-                        !picked && "not-disabled:hover:bg-(--color-bg-hover)",
-                        inRange && !picked && "not-disabled:hover:bg-(--color-border-strong)",
-                        outside && "text-(--color-text-muted)",
-                        s === today && "font-semibold after:absolute after:bottom-[5px] after:left-1/2 after:-ml-0.5 after:size-1 after:rounded-full after:bg-current",
-                        picked && "bg-(--color-bg-brand) text-(--color-text-inverse)",
-                        "disabled:cursor-not-allowed disabled:text-(--color-text-muted) disabled:line-through disabled:opacity-60"
-                      )}
-                    >
-                      {d.getDate()}
-                    </button>
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {range && (
+        <div className="mt-4 flex items-center justify-between gap-4 text-sm leading-5 text-(--color-text-tertiary)">
+          <span>{sel.length === 1 ? "Pick an end date" : "Pick a start date"}</span>
+          {sel.length > 0 && (
+            <button type="button" onClick={() => onSelect?.([])} className="cursor-pointer rounded-(--radius-sm) border-0 bg-transparent p-0 font-sans text-sm leading-5 font-semibold text-(--color-text-primary) underline underline-offset-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-border-focus)">
+              Clear dates
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

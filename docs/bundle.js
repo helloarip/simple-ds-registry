@@ -580,13 +580,19 @@
     var focusS = R.useState(dateOf(picked[0]) || today), focus = focusS[0], setFocus = focusS[1];
     var dirS = R.useState(0), dir = dirS[0];
     var anchorS = R.useState(null), anchor = anchorS[0], setAnchor = anchorS[1];   // range: the first click
+    /* how many months sit side by side (Airbnb-style): 2 for a range by default; 1 on narrow screens */
+    var wantN = props.months || (range ? 2 : 1);
+    var nMonths = wantN > 1 && typeof window !== 'undefined' && window.innerWidth < 720 ? 1 : Math.max(1, Math.min(2, wantN));
+    var monthOf = function (d) { return new Date(d.getFullYear(), d.getMonth(), 1); };
+    var viewS = R.useState(monthOf(dateOf(picked[0]) || today)), view = viewS[0], setView = viewS[1];
     var hoverS = R.useState(null), hover = hoverS[0], setHover = hoverS[1];
     var rootRef = R.useRef(null), panelRef = R.useRef(null), trigRef = R.useRef(null), gridRef = R.useRef(null);
     var min = dateOf(props.min), max = dateOf(props.max);
+    if (props.disablePast && (!min || min < today)) min = today;
     function blocked(d) { return (min && d < min) || (max && d > max) || (props.isDateDisabled && props.isDateDisabled(isoOf(d))); }
     function close(refocus) { openS[1](false); setAnchor(null); setHover(null); if (refocus && trigRef.current) trigRef.current.focus(); }
-    usePopover(open, rootRef, panelRef, function () { close(false); }, [focus.getMonth()]);
-    function show() { if (props.disabled) return; setFocus(dateOf(picked[0]) || today); dirS[1](0); openS[1](true); }
+    usePopover(open, rootRef, panelRef, function () { close(false); }, [view.getTime()]);
+    function show() { if (props.disabled) return; var f0 = dateOf(picked[0]) || (min && today < min ? min : today); setFocus(f0); setView(monthOf(f0)); dirS[1](0); openS[1](true); }
     R.useEffect(function () {   // keep keyboard focus on the focused day
       if (!open || !gridRef.current) return;
       var b = gridRef.current.querySelector('[data-day="' + isoOf(focus) + '"]'); if (b) b.focus({ preventScroll: true });
@@ -600,10 +606,15 @@
       var a = anchor, b = iso; if (b < a) { var t = a; a = b; b = t; }
       commit([a, b]); close(true);
     }
+    function shown(d) { var m = monthOf(d); return m >= view && m <= addMonths(view, nMonths - 1); }
     function move(d) {
-      var m = d.getMonth() !== focus.getMonth() || d.getFullYear() !== focus.getFullYear();
-      if (m) dirS[1](d > focus ? 1 : -1);
+      if (!shown(d)) { var nv = d < view ? monthOf(d) : addMonths(monthOf(d), -(nMonths - 1)); dirS[1](nv > view ? 1 : -1); setView(nv); }
       setFocus(d); if (anchor) setHover(isoOf(d));
+    }
+    function page(n) {
+      var nv = addMonths(view, n); dirS[1](n); setView(nv);
+      var lastM = addMonths(nv, nMonths - 1);
+      if (monthOf(focus) < nv || monthOf(focus) > lastM) setFocus(n > 0 ? nv : new Date(lastM.getFullYear(), lastM.getMonth() + 1, 0));
     }
     function onGridKey(e) {
       var k = e.key, d = null;
@@ -618,43 +629,55 @@
     }
     function onTrigKey(e) { if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); show(); } }
 
-    var first = new Date(focus.getFullYear(), focus.getMonth(), 1);
-    var start = addDays(first, -((first.getDay() - weekStart + 7) % 7));
     var lo = picked[0] || null, hi = range ? (picked[1] || (anchor && hover ? hover : null)) : null;
     if (lo && hi && hi < lo) { var sw = lo; lo = hi; hi = sw; }
-    var todayIso = isoOf(today);
-    var rows = [];
-    for (var w = 0; w < 6; w++) {
-      var cells = [];
-      for (var c = 0; c < 7; c++) {
-        var d = addDays(start, w * 7 + c), iso = isoOf(d);
-        var out = d.getMonth() !== focus.getMonth(), dis = blocked(d);
-        var isEnd = iso === lo || iso === hi, inside = range && lo && hi && iso > lo && iso < hi;
-        cells.push(h('td', { key: iso, role: 'gridcell', className: cx('pg-cal__cell', inside && 'is-between', range && lo && hi && lo !== hi && iso === lo && 'is-start', range && lo && hi && lo !== hi && iso === hi && 'is-end'), 'aria-selected': isEnd || inside ? true : undefined },
-          h('button', {
-            type: 'button', tabIndex: iso === isoOf(focus) ? 0 : -1, 'data-day': iso, disabled: dis,
-            'aria-label': DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + (iso === todayIso ? ' (today)' : ''),
-            'aria-pressed': isEnd || undefined, 'aria-current': iso === todayIso ? 'date' : undefined,
-            className: cx('pg-cal__day', out && 'is-outside', isEnd && 'is-selected', iso === todayIso && 'is-today'),
-            onClick: (function (dd) { return function () { setFocus(dd); choose(dd); }; })(d),
-            onMouseEnter: (function (ii) { return function () { if (anchor) setHover(ii); }; })(iso)
-          }, d.getDate())));
-      }
-      rows.push(h('tr', { key: w }, cells));
-    }
+    var todayIso = isoOf(today), focusIso = isoOf(focus);
     var heads = [];
     for (var i = 0; i < 7; i++) { var dn = DAYS[(weekStart + i) % 7]; heads.push(h('th', { key: dn, scope: 'col', abbr: dn, className: 'pg-cal__wd' }, dn.slice(0, 2))); }
-    var title = MONTHS[focus.getMonth()] + ' ' + focus.getFullYear();
-    var nav = function (n, label, icon) { return h('button', { type: 'button', className: 'pg-btn pg-btn--ghost pg-btn--sm pg-icon-btn pg-cal__nav', 'aria-label': label, onClick: function () { move(addMonths(focus, n)); } }, h(icon, { size: 16 })); };
-    var panel = open ? h('div', { id: id + '-panel', ref: panelRef, role: 'dialog', 'aria-modal': false, 'aria-label': (props.label || 'Choose date') + ', ' + title, className: 'pg-popover pg-cal' },
-      h('div', { className: 'pg-cal__head' },
-        nav(-1, 'Previous month', Icons.CaretLeft),
-        h('span', { className: 'pg-cal__title', 'aria-live': 'polite' }, title),
-        nav(1, 'Next month', Icons.CaretRight)),
-      h('table', { role: 'grid', className: 'pg-cal__grid', 'aria-label': title, ref: gridRef, onKeyDown: onGridKey, onMouseLeave: function () { if (anchor) setHover(null); } },
-        h('thead', null, h('tr', null, heads)),
-        h('tbody', { key: title, className: cx('pg-cal__body', dir > 0 && 'is-next', dir < 0 && 'is-prev') }, rows)),
-      range ? h('p', { className: 'pg-cal__foot' }, anchor ? 'Pick an end date' : 'Pick a start date') : null
+    /* one month: days of other months are left blank, like Airbnb; the range band is rounded where a row or the month starts or ends */
+    function monthTable(m) {
+      var first = m, last = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+      var lead = (first.getDay() - weekStart + 7) % 7, total = lead + last.getDate(), weeks = Math.ceil(total / 7);
+      var rows = [];
+      for (var w = 0; w < weeks; w++) {
+        var cells = [];
+        for (var c = 0; c < 7; c++) {
+          var k = w * 7 + c - lead + 1;
+          if (k < 1 || k > last.getDate()) { cells.push(h('td', { key: 'x' + w + c, role: 'gridcell', className: 'pg-cal__cell is-empty' })); continue; }
+          var d = new Date(m.getFullYear(), m.getMonth(), k), iso = isoOf(d), dis = blocked(d);
+          var isEnd = iso === lo || iso === hi, both = range && lo && hi && lo !== hi, inside = both && iso > lo && iso < hi;
+          var rowStart = c === 0 || k === 1, rowEnd = c === 6 || k === last.getDate();
+          cells.push(h('td', { key: iso, role: 'gridcell', className: cx('pg-cal__cell', inside && 'is-between', both && iso === lo && 'is-start', both && iso === hi && 'is-end', rowStart && 'is-row-start', rowEnd && 'is-row-end'), 'aria-selected': isEnd || inside ? true : undefined },
+            h('button', {
+              type: 'button', tabIndex: iso === focusIso ? 0 : -1, 'data-day': iso, disabled: dis,
+              'aria-label': DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + (iso === todayIso ? ' (today)' : ''),
+              'aria-pressed': isEnd || undefined, 'aria-current': iso === todayIso ? 'date' : undefined,
+              className: cx('pg-cal__day', isEnd && 'is-selected', iso === todayIso && 'is-today'),
+              onClick: (function (dd) { return function () { setFocus(dd); choose(dd); }; })(d),
+              onMouseEnter: (function (ii) { return function () { if (anchor) setHover(ii); }; })(iso)
+            }, d.getDate())));
+        }
+        rows.push(h('tr', { key: w }, cells));
+      }
+      var t = MONTHS[m.getMonth()] + ' ' + m.getFullYear();
+      return h('div', { key: t, className: cx('pg-cal__month', dir > 0 && 'is-next', dir < 0 && 'is-prev') },
+        h('div', { className: 'pg-cal__title', 'aria-live': 'polite' }, t),
+        h('table', { role: 'grid', className: 'pg-cal__grid', 'aria-label': t },
+          h('thead', null, h('tr', null, heads)),
+          h('tbody', { className: 'pg-cal__body' }, rows)));
+    }
+    var months = []; for (var mi = 0; mi < nMonths; mi++) months.push(addMonths(view, mi));
+    var lastView = months[months.length - 1];
+    var title = MONTHS[view.getMonth()] + ' ' + view.getFullYear() + (nMonths > 1 ? ' – ' + MONTHS[lastView.getMonth()] + ' ' + lastView.getFullYear() : '');
+    var prevOff = !!(min && view <= monthOf(min)), nextOff = !!(max && lastView >= monthOf(max));
+    var nav = function (n, label, icon, off) { return h('button', { type: 'button', className: cx('pg-btn pg-btn--ghost pg-btn--sm pg-icon-btn pg-cal__nav', n < 0 ? 'pg-cal__nav--prev' : 'pg-cal__nav--next'), 'aria-label': label, disabled: off, onClick: function () { page(n); } }, h(icon, { size: 16 })); };
+    var panel = open ? h('div', { id: id + '-panel', ref: panelRef, role: 'dialog', 'aria-modal': false, 'aria-label': (props.label || 'Choose date') + ', ' + title, className: cx('pg-popover pg-cal', nMonths > 1 && 'pg-cal--two') },
+      nav(-1, 'Previous month', Icons.CaretLeft, prevOff),
+      nav(1, 'Next month', Icons.CaretRight, nextOff),
+      h('div', { className: 'pg-cal__months', ref: gridRef, onKeyDown: onGridKey, onMouseLeave: function () { if (anchor) setHover(null); } }, months.map(monthTable)),
+      range ? h('div', { className: 'pg-cal__foot' },
+        h('span', null, anchor ? 'Pick an end date' : 'Pick a start date'),
+        picked.length ? h('button', { type: 'button', className: 'pg-cal__clear', onClick: function () { setAnchor(null); setHover(null); commit([]); } }, 'Clear dates') : null) : null
     ) : null;
 
     var text = '';
