@@ -1102,3 +1102,25 @@ html,body{overflow-x:visible}
 .is-up-loading .pg-upload__zone::after{content:"Uploading Payroll-december.csv…";position:absolute;left:0;right:0;top:calc(50% + 14px);text-align:center;font:500 14px/20px 'Geist',system-ui,sans-serif;color:var(--color-text-secondary)}
 @keyframes sds-up-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.is-up-loading .pg-upload__zone::before{animation-duration:2.4s}}
+
+/* UI update (Figma 377:877): light and dark surfaces straight from tokens.
+   page + sidebar bg/muted; cards bg/default with a border/subtle hairline (dark adds the soft ring);
+   preview and props panes bg/subtle with no ring; sidebar tabs: light bg/muted track + bg/default pill,
+   dark bg/subtle track + bg/hover pill; search bg/default with border/default, kbd border/subtle */
+html,body,.ws,.wb,.wb-bar,.side{background:var(--color-bg-muted)}
+.wb.wb--card,.dc{background:var(--color-bg-default);border:1px solid var(--color-border-subtle);box-shadow:none;box-sizing:border-box}
+.wb--card .wb-stage,.wb--card.has-props .wb-stage,.wb--card:not(.has-props) .wb-stage,.wb--card .wb-codecard{background:var(--color-bg-subtle);box-shadow:none}
+.side-tabs .pg-tabs--segmented{background:var(--color-bg-muted)}
+.side-tabs .pg-tabs__indicator{background:var(--color-bg-default)!important}
+.side-search{background:var(--color-bg-default);border:1px solid var(--color-border-default);box-shadow:none}
+.side-search__k kbd,.side-search .kbd{border:1px solid var(--color-border-subtle);background:none}
+.dark .wb.wb--card,[data-theme="dark"] .wb.wb--card{background:var(--color-bg-default);box-shadow:0 2px 4px 0 rgba(0,0,0,.04),0 1px 2px -1px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.06)}
+.dark .dc,[data-theme="dark"] .dc{background:var(--color-bg-default);border-color:var(--color-border-default);box-shadow:0 2px 4px 0 rgba(0,0,0,.04),0 1px 2px -1px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.06)}
+.dark .side-tabs .pg-tabs--segmented,[data-theme="dark"] .side-tabs .pg-tabs--segmented{background:var(--color-bg-subtle)}
+.dark .side-tabs .pg-tabs__indicator,[data-theme="dark"] .side-tabs .pg-tabs__indicator{background:var(--color-bg-hover)!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light]) .wb.wb--card,:root:not([data-theme=light]) .dc{box-shadow:0 2px 4px 0 rgba(0,0,0,.04),0 1px 2px -1px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.06)}
+:root:not([data-theme=light]) .dc{background:var(--color-bg-default);border-color:var(--color-border-default)}
+:root:not([data-theme=light]) .side-tabs .pg-tabs--segmented{background:var(--color-bg-subtle)}
+:root:not([data-theme=light]) .side-tabs .pg-tabs__indicator{background:var(--color-bg-hover)!important}
+}
