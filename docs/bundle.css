@@ -1955,3 +1955,5 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 .pg-slider--static .pg-slider__thumb, .pg-slider--static .pg-slider__fill, .pg-slider--static.is-dragging .pg-slider__thumb, .pg-slider--static.is-dragging .pg-slider__fill { transition: none; }
 /* while dragging the thumb and fill sit exactly under the pointer: no trailing transition */
 .pg-slider.is-dragging .pg-slider__thumb, .pg-slider.is-dragging .pg-slider__fill { transition: none; }
+/* while dragging the knob keeps its plain look: no ring, no focus edge */
+.pg-slider__thumb.is-active .pg-slider__blob, .pg-slider__thumb.is-active:focus-visible .pg-slider__blob { border-color: var(--color-border-strong); box-shadow: var(--shadow-100); }

@@ -113,7 +113,7 @@ function Slider({ className, label, showValue = true, showMinMax = true, prefix 
                   "block size-full box-border rounded-full border border-(--color-border-strong) bg-(--color-bg-default) shadow-(--shadow-100) will-change-transform",
                   "transition-[box-shadow,border-color] duration-(--duration-fast) ease-(--ease-standard)",
                   "group-has-[:focus-visible]/thumb:border-(--color-border-focus) group-has-[:focus-visible]/thumb:shadow-[var(--shadow-100),0_0_0_3px_var(--color-border-default)]",
-                  "group-data-dragging/thumb:border-(--color-border-focus) group-data-dragging/thumb:shadow-[var(--shadow-100),0_0_0_3px_var(--color-border-default)]",
+                  "group-data-dragging/thumb:border-(--color-border-strong) group-data-dragging/thumb:shadow-(--shadow-100)",
                   "group-data-disabled/slider:border-(--color-border-default) group-data-disabled/slider:shadow-none"
                 )}
               />
