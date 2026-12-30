@@ -1445,31 +1445,6 @@ button.pg-chip:hover, a.pg-chip:hover, .pg-chip.is-hover { border-color: var(--c
 .pg-editable__pen { flex-shrink: 0; }
 .pg-editable { margin: 0; } .pg-editable--block { width: 100%; }
 
-/* ---------- Floating Action Button ----------
-   md 56px (icon 24) · sm 40px (icon 20); extended adds the label (16/24 medium).
-   Floats with shadow-300 over shadow-button; lifts to shadow-400 on hover. */
-.pg-fab { border-radius: var(--radius-full); padding: 0; gap: var(--spacing-3); z-index: 20; overflow: hidden; flex-shrink: 0; }
-.pg-fab.pg-btn--primary { box-shadow: var(--shadow-button-primary), var(--shadow-300); }
-.pg-fab.pg-btn--secondary { box-shadow: var(--shadow-button-secondary), var(--shadow-300); color: var(--color-text-primary); }
-.pg-fab:hover:not(:disabled) { box-shadow: var(--shadow-button-primary), var(--shadow-400); }
-.pg-fab.pg-btn--secondary:hover:not(:disabled) { box-shadow: var(--shadow-button-secondary), var(--shadow-400); }
-.pg-fab--md { height: 56px; min-width: 56px; font-size: 16px; line-height: 24px; }
-.pg-fab--sm { height: 40px; min-width: 40px; font-size: 14px; line-height: 20px; gap: var(--spacing-1); }
-.pg-fab__icon { display: inline-flex; }
-.pg-fab--md .pg-fab__icon svg { width: 24px; height: 24px; }
-.pg-fab--sm .pg-fab__icon svg { width: 20px; height: 20px; }
-.pg-fab--extended.pg-fab--md { padding: 0 var(--spacing-8) 0 var(--spacing-6); }
-.pg-fab--extended.pg-fab--sm { padding: 0 var(--spacing-6) 0 var(--spacing-4); }
-.pg-fab__label { white-space: nowrap; animation: pg-btn-swap var(--duration-moderate) var(--ease-standard); }
-.pg-fab--fixed { position: fixed; }
-.pg-fab--absolute { position: absolute; }
-.pg-fab--bottom-end { right: var(--fab-offset, 24px); bottom: var(--fab-offset, 24px); }
-.pg-fab--bottom-start { left: var(--fab-offset, 24px); bottom: var(--fab-offset, 24px); }
-.pg-fab--bottom-center { left: 50%; bottom: var(--fab-offset, 24px); translate: -50% 0; }
-.pg-fab:disabled { box-shadow: none; }
-.pg-fab:disabled:hover { box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .pg-fab__label { animation: none; } }
-
 /* ---------- Link · Figma Button Variant=Link ----------
    md 16/24 · sm 14/20, Geist medium. text-secondary, underline 1px at 3px offset;
    hover text-primary and 2px underline; disabled text-muted. */

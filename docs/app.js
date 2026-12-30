@@ -89,7 +89,7 @@ ${code.split("\n").map((l) => "    " + l).join("\n")}
   );
 }`}`;
 function usedNames(code, name) {
-  const all = ["Popover", "Menu", "Badge", "ProgressBar", "Divider", "EmptyState", "Drawer", "Composer", "MessageActions", "ConversationHeader", "ThoughtProcess", "ThinkingState", "ThinkingMark", "StreamingMessage", "ApprovalRequest", "DraftMessage", "AgentInbox", "AgentRunTimeline", "AgentHandoff", "ContextMeter", "ModelPicker", "RollingNumber", "Input", "Textarea", "Dropdown", "Chip", "Tabs", "Checkbox", "RadioGroup", "Radio", "Switch", "Banner", "Toaster", "Toast", "toast", "Tooltip", "Skeleton", "Spinner", "Button", "IconButton", "FloatingActionButton", "Link", "Combobox", "DatePicker", "TimePicker", "ColorPicker", "Slider", "Stepper", "Rating", "EditableText", "FileUpload", "FileMark", "StatusPill", "Pagination", "Breadcrumb", "Table", "Avatar", "AvatarGroup", "Card", "Accordion", "AccordionItem", "Modal", "SidebarItem", "SidebarSection", "Icons"];
+  const all = ["Popover", "Menu", "Badge", "ProgressBar", "Divider", "EmptyState", "Drawer", "Composer", "MessageActions", "ConversationHeader", "ThoughtProcess", "ThinkingState", "ThinkingMark", "StreamingMessage", "ApprovalRequest", "DraftMessage", "AgentInbox", "AgentRunTimeline", "AgentHandoff", "ContextMeter", "ModelPicker", "RollingNumber", "Input", "Textarea", "Dropdown", "Chip", "Tabs", "Checkbox", "RadioGroup", "Radio", "Switch", "Banner", "Toaster", "Toast", "toast", "Tooltip", "Skeleton", "Spinner", "Button", "IconButton", "Link", "Combobox", "DatePicker", "TimePicker", "ColorPicker", "Slider", "Stepper", "Rating", "EditableText", "FileUpload", "FileMark", "StatusPill", "Pagination", "Breadcrumb", "Table", "Avatar", "AvatarGroup", "Card", "Accordion", "AccordionItem", "Modal", "SidebarItem", "SidebarSection", "Icons"];
   const set = all.filter((n) => new RegExp("(<|\\b)" + n + "\\b").test(code));
   if (name === "Toast" && !set.includes("Toaster")) set.unshift("Toaster");
   return [...new Set(set)].join(", ");
@@ -842,7 +842,6 @@ const SHORT = {
   "rating-control": "Stars for a score from 1 to 5, with a word per level.",
   "editable-text": "Text that turns into a field for renaming in place.",
   "file-upload": "A drop zone plus the list of picked files.",
-  "floating-action-button": "The main action of a screen, floating in a corner.",
   "link": "Underlined text that goes to another page or site.",
   "date-picker": "A field with a month calendar for a date or a range.",
   "time-picker": "A field with a list of times in 12- or 24-hour format.",
@@ -907,7 +906,6 @@ function Workspace({ p, SEQ, idx }) {
 const REG = {
   button: ["button"],
   "icon-button": ["icon-button"],
-  "floating-action-button": ["floating-action-button"],
   link: ["link"],
   menu: ["menu"],
   "text-field": ["field", "input"],

@@ -2785,54 +2785,6 @@
     );
   }
 
-  /* Floating Action Button: the one main action of a screen, floating above the content.
-     Round (icon only) or extended (icon + label). Changing extended morphs the width. */
-  var FAB_OWN = ['variant', 'size', 'icon', 'label', 'extended', 'position', 'placement', 'offset', 'className', 'type', 'style'];
-  function FloatingActionButton(props) {
-    var R = window.React;
-    var variant = props.variant || 'primary';
-    var size = props.size || 'md';
-    var position = props.position || 'fixed';
-    var placement = props.placement || 'bottom-end';
-    var ref = R.useRef(null), prevW = R.useRef(0), first = R.useRef(true);
-    var extended = !!props.extended;
-    R.useLayoutEffect(function () {
-      var el = ref.current; if (!el) return;
-      var w = el.getBoundingClientRect().width;
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!first.current && prevW.current && Math.abs(prevW.current - w) > 0.5 && !reduce && el.animate) {
-        el.animate([{ width: prevW.current + 'px' }, { width: w + 'px' }], { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
-      }
-      first.current = false; prevW.current = w;
-    }, [extended, props.label, size]);
-    var own = passThrough(props, FAB_OWN);
-    var userDown = own.onPointerDown, userKey = own.onKeyDown, userAnimEnd = own.onAnimationEnd;
-    var ps = R.useState(0), pressN = ps[0], setPressN = ps[1];
-    var press = function (e) {
-      var el = ref.current;
-      if (el && !props.disabled) {
-        var r = el.getBoundingClientRect();
-        el.style.setProperty('--press-x', (e.clientX ? e.clientX - r.left : r.width / 2) + 'px');
-        el.style.setProperty('--press-y', (e.clientY ? e.clientY - r.top : r.height / 2) + 'px');
-        setPressN(0); requestAnimationFrame(function () { setPressN(Date.now()); });
-      }
-      if (userDown) userDown(e);
-    };
-    var off = props.offset == null ? 24 : props.offset;
-    var style = Object.assign({}, position === 'static' ? null : { '--fab-offset': off + 'px' }, props.style);
-    return h('button', Object.assign(own, {
-      ref: ref, type: props.type || 'button',
-      'aria-label': extended ? undefined : props.label,
-      style: style,
-      onPointerDown: press,
-      onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') press(e); if (userKey) userKey(e); },
-      onAnimationEnd: function (e) { if (e.animationName === 'pg-btn-press') setPressN(0); if (userAnimEnd) userAnimEnd(e); },
-      className: cx('pg-btn', 'pg-btn--' + variant, 'pg-fab', 'pg-fab--' + size, extended && 'pg-fab--extended', position !== 'static' && 'pg-fab--' + position + ' pg-fab--' + placement, pressN && 'is-pressed', props.className)
-    }),
-      h('span', { className: 'pg-fab__icon' }, props.icon || h(Icons.Plus)),
-      extended ? h('span', { key: 'l', className: 'pg-fab__label' }, props.label) : null);
-  }
-
   /* Link: underlined text that goes somewhere. external opens a new tab and shows an arrow. */
   var LINK_OWN = ['size', 'external', 'disabled', 'children', 'className', 'href', 'target', 'rel'];
   function Link(props) {
@@ -3036,7 +2988,7 @@
         })) : null));
   }
 
-  window.SimpleDS = { Button: Button, IconButton: IconButton, FloatingActionButton: FloatingActionButton, Link: Link, StatusPill: StatusPill, Input: Input, Textarea: Textarea, Dropdown: Dropdown, Combobox: Combobox, DatePicker: DatePicker, TimePicker: TimePicker, ColorPicker: ColorPicker, Slider: Slider, Stepper: Stepper, Rating: Rating, EditableText: EditableText, FileUpload: FileUpload, FileMark: FileMark, Chip: Chip, Tabs: Tabs, Checkbox: Checkbox, Radio: Radio, RadioGroup: RadioGroup, Switch: Switch, Banner: Banner, Alert: Banner, AlertMark: AlertMark, Toast: Toast, Toaster: Toaster, toast: toast, Tooltip: Tooltip, Skeleton: Skeleton, Spinner: Spinner, Modal: Modal, Card: Card, Avatar: Avatar, AvatarGroup: AvatarGroup, Table: Table, Pagination: Pagination, SidebarSection: SidebarSection, SidebarItem: SidebarItem, Breadcrumb: Breadcrumb, Accordion: Accordion, AccordionItem: AccordionItem, Popover: Popover, Menu: Menu, Badge: Badge, ProgressBar: ProgressBar, Divider: Divider, EmptyState: EmptyState, Drawer: Drawer, Composer: Composer, MessageActions: MessageActions, ConversationHeader: ConversationHeader, ThoughtProcess: ThoughtProcess, ThinkingState: ThinkingState, ToolCall: ToolCall, ApprovalRequest: ApprovalRequest, DraftMessage: DraftMessage, StreamingMessage: StreamingMessage, AgentRunTimeline: AgentRunTimeline, AgentHandoff: AgentHandoff, ContextMeter: ContextMeter, ModelPicker: ModelPicker, AgentInbox: AgentInbox, AgentBadge: AgentBadge, ThinkingMark: ThinkingMark, RollingNumber: RollingNumber, Chart: Chart, Icons: Icons };
+  window.SimpleDS = { Button: Button, IconButton: IconButton, Link: Link, StatusPill: StatusPill, Input: Input, Textarea: Textarea, Dropdown: Dropdown, Combobox: Combobox, DatePicker: DatePicker, TimePicker: TimePicker, ColorPicker: ColorPicker, Slider: Slider, Stepper: Stepper, Rating: Rating, EditableText: EditableText, FileUpload: FileUpload, FileMark: FileMark, Chip: Chip, Tabs: Tabs, Checkbox: Checkbox, Radio: Radio, RadioGroup: RadioGroup, Switch: Switch, Banner: Banner, Alert: Banner, AlertMark: AlertMark, Toast: Toast, Toaster: Toaster, toast: toast, Tooltip: Tooltip, Skeleton: Skeleton, Spinner: Spinner, Modal: Modal, Card: Card, Avatar: Avatar, AvatarGroup: AvatarGroup, Table: Table, Pagination: Pagination, SidebarSection: SidebarSection, SidebarItem: SidebarItem, Breadcrumb: Breadcrumb, Accordion: Accordion, AccordionItem: AccordionItem, Popover: Popover, Menu: Menu, Badge: Badge, ProgressBar: ProgressBar, Divider: Divider, EmptyState: EmptyState, Drawer: Drawer, Composer: Composer, MessageActions: MessageActions, ConversationHeader: ConversationHeader, ThoughtProcess: ThoughtProcess, ThinkingState: ThinkingState, ToolCall: ToolCall, ApprovalRequest: ApprovalRequest, DraftMessage: DraftMessage, StreamingMessage: StreamingMessage, AgentRunTimeline: AgentRunTimeline, AgentHandoff: AgentHandoff, ContextMeter: ContextMeter, ModelPicker: ModelPicker, AgentInbox: AgentInbox, AgentBadge: AgentBadge, ThinkingMark: ThinkingMark, RollingNumber: RollingNumber, Chart: Chart, Icons: Icons };
   /* older name, kept so existing code keeps working */
   window.PlaygroundDS = window.SimpleDS;
 })();

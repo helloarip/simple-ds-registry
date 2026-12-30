@@ -91,10 +91,6 @@
   "title": "Avatar",
   "description": "Photo, initials or person icon in 24–48px, with a status dot and a group. Built on Base UI Avatar."
  },
- "floating-action-button": {
-  "title": "Floating Action Button",
-  "description": "The one main action, floating in a corner; extends to show its label."
- },
  "progress-bar": {
   "title": "Progress Bar",
   "description": "A determinate or indeterminate bar with label, value and hint. Built on Base UI Progress."

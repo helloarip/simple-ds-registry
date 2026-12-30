@@ -65,7 +65,6 @@ Without the namespace, use the full URL:
 | `breadcrumbs` | Where the page sits, with a collapsed middle for long paths |
 | `pagination` | Compact "Showing 1–10 of 32" with arrows, or numbered pages |
 | `avatar` | Photo, initials or person icon in 24–48px, with a status dot and a group. Built on Base UI Avatar |
-| `floating-action-button` | The one main action, floating in a corner; extends to show its label |
 | `progress-bar` | A determinate or indeterminate bar with label, value and hint. Built on Base UI Progress |
 | `popover` | A small floating card anchored to a trigger. Built on Base UI Popover |
 | `menu` | A list of actions from a trigger, with icons, shortcuts and a danger tone. Built on Base UI Menu |
