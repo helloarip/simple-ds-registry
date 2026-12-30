@@ -1960,7 +1960,7 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 
 /* ---------- Date Picker · Airbnb-style calendar ----------
    One or two months side by side (a range shows two), titles centred over each month,
-   ‹ at the top left and › at the top right; 48px day cells; other months' days left blank;
+   ‹ at the top left and › at the top right; 40px day cells; other months' days left blank;
    past or blocked days in text-muted; picked days are a solid ink circle; the range is a
    bg-subtle band rounded (radius-md) where a row or month starts or ends; hover is a 1px ink ring. */
 .pg-cal { position: fixed; max-width: none; padding: var(--spacing-8) var(--spacing-8) var(--spacing-6); }
@@ -1991,3 +1991,15 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 .pg-cal__clear { padding: 0; border: 0; background: none; font: 600 14px/20px var(--font-sans); color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: var(--radius-sm); }
 .pg-cal__clear:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .pg-cal__month.is-next, .pg-cal__month.is-prev { animation: none; } }
+/* Date Picker · compact: 40px days, 16px panel padding, 48px between months */
+.pg-cal { padding: var(--spacing-6); }
+.pg-cal__nav { top: var(--spacing-6); }
+.pg-cal__nav--prev { left: var(--spacing-6); }
+.pg-cal__nav--next { right: var(--spacing-6); }
+.pg-cal__months { gap: var(--spacing-11); }
+.pg-cal__month { gap: var(--spacing-3); }
+.pg-cal__title { font-size: 14px; line-height: 20px; }
+.pg-cal__wd { width: 40px; height: 28px; }
+.pg-cal__cell { width: 40px; height: 40px; }
+.pg-cal__day { width: 40px; height: 40px; }
+.pg-cal__foot { margin-top: var(--spacing-5); }
