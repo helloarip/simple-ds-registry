@@ -880,18 +880,20 @@
     var start = props.defaultValue != null ? props.defaultValue : (isRange ? [min, max] : min);
     var internal = R.useState(start);
     var raw = props.value !== undefined ? props.value : internal[0];
-    var vals = isRange ? [raw[0], raw[1]] : [raw];
+    var vals = isRange ? raw.slice() : [raw];
+    var animated = props.animated !== false;
     var trackRef = R.useRef(null), drag = R.useRef(null);
     var dragging = R.useState(-1), setDragging = dragging[1];
     /* liquid thumb: the knob stretches along the direction it moves, by how fast it moves, then springs back round */
-    var blobs = R.useRef([]), goo = R.useRef({ s: [0, 0], t: [0, 0], raf: 0, x: null, at: 0 });
+    var blobs = R.useRef([]), goo = R.useRef({ s: [], t: [], raf: 0, x: null, at: 0 });
     function wobble(i, amt) {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var g = goo.current; g.t[i] = Math.max(g.t[i], Math.min(0.4, amt));
+      if (!animated || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      var g = goo.current; g.t[i] = Math.max(g.t[i] || 0, Math.min(0.4, amt)); g.s[i] = g.s[i] || 0;
       if (g.raf) return;
       (function tick() {
         var live = false;
-        for (var k = 0; k < 2; k++) {
+        for (var k = 0; k < g.t.length; k++) {
+          if (g.t[k] == null) continue;
           g.s[k] += (g.t[k] - g.s[k]) * 0.35; g.t[k] *= 0.84;
           if (g.s[k] < 0.002 && g.t[k] < 0.002) { g.s[k] = 0; g.t[k] = 0; } else live = true;
           var el = blobs.current[k]; if (el) el.style.transform = g.s[k] ? 'scale(' + (1 + g.s[k]).toFixed(3) + ',' + (1 - g.s[k] * 0.55).toFixed(3) + ')' : '';
@@ -915,7 +917,7 @@
     function setAt(i, v) {
       v = snap(v);
       var next = vals.slice();
-      if (isRange) { if (i === 0) v = Math.min(v, next[1] - gapMin); else v = Math.max(v, next[0] + gapMin); }
+      if (isRange) { if (i > 0) v = Math.max(v, next[i - 1] + gapMin); if (i < next.length - 1) v = Math.min(v, next[i + 1] - gapMin); }
       if (next[i] === v) return;
       next[i] = v; commit(next);
     }
@@ -927,7 +929,7 @@
       if (props.disabled || e.button > 0) return;
       var v = valueAt(e.clientX);
       var i = 0;
-      if (isRange) { var d0 = Math.abs(v - vals[0]), d1 = Math.abs(v - vals[1]); i = d0 < d1 ? 0 : d1 < d0 ? 1 : (v < vals[0] ? 0 : 1); }
+      if (isRange) { var best = Infinity; vals.forEach(function (x, k) { var d = Math.abs(v - x); if (d < best || (d === best && v > x)) { best = d; i = k; } }); }
       drag.current = i; setDragging(i);
       wobble(i, Math.min(0.3, Math.abs(pct(v) - pct(vals[i])) / 100));
       setAt(i, v);
@@ -948,27 +950,29 @@
       if (k === 'ArrowRight' || k === 'ArrowUp') v += step;
       else if (k === 'ArrowLeft' || k === 'ArrowDown') v -= step;
       else if (k === 'PageUp') v += big; else if (k === 'PageDown') v -= big;
-      else if (k === 'Home') v = isRange && i === 1 ? vals[0] + gapMin : min;
-      else if (k === 'End') v = isRange && i === 0 ? vals[1] - gapMin : max;
+      else if (k === 'Home') v = isRange && i > 0 ? vals[i - 1] + gapMin : min;
+      else if (k === 'End') v = isRange && i < vals.length - 1 ? vals[i + 1] - gapMin : max;
       else return;
       e.preventDefault(); wobble(i, 0.12); setAt(i, v);
     }
-    var lo = isRange ? pct(vals[0]) : 0, hi = pct(vals[isRange ? 1 : 0]);
-    var names = props.thumbLabels || (isRange ? ['Minimum', 'Maximum'] : [props.label || 'Value']);
-    var shown = isRange ? fmt(vals[0]) + ' – ' + fmt(vals[1]) : fmt(vals[0]);
-    return h('div', { className: cx('pg-slider', isRange && 'pg-slider--range', props.disabled && 'is-disabled', dragging[0] >= 0 && 'is-dragging', props.className), role: isRange ? 'group' : undefined, 'aria-labelledby': props.label ? id + '-label' : undefined },
+    var lo = isRange ? pct(vals[0]) : 0, hi = pct(vals[vals.length - 1]);
+    var names = props.thumbLabels || (vals.length === 2 ? ['Minimum', 'Maximum'] : isRange ? vals.map(function (x, k) { return 'Value ' + (k + 1); }) : [props.label || 'Value']);
+    var shown = vals.length === 2 ? fmt(vals[0]) + ' – ' + fmt(vals[1]) : vals.map(fmt).join(', ');
+    var ticks = props.ticks && (max - min) / step <= 100 ? Array.from({ length: Math.round((max - min) / step) + 1 }, function (x, k) { return min + k * step; }) : null;
+    return h('div', { className: cx('pg-slider', isRange && 'pg-slider--range', !animated && 'pg-slider--static', props.disabled && 'is-disabled', dragging[0] >= 0 && 'is-dragging', props.className), role: isRange ? 'group' : undefined, 'aria-labelledby': props.label ? id + '-label' : undefined },
       (props.label || props.showValue !== false) ? h('div', { className: 'pg-slider__head' },
         props.label ? h('span', { className: 'pg-slider__label', id: id + '-label' }, props.label) : h('span'),
         props.showValue !== false ? h('span', { className: 'pg-slider__value', 'aria-hidden': true }, shown) : null) : null,
       h('div', { className: 'pg-slider__area', onPointerDown: onDown },
         h('div', { className: 'pg-slider__track', ref: trackRef },
-          h('div', { className: 'pg-slider__fill', style: { left: lo + '%', width: (hi - lo) + '%' } })),
+          h('div', { className: 'pg-slider__fill', style: { left: lo + '%', width: (hi - lo) + '%' } }),
+          ticks ? h('div', { className: 'pg-slider__ticks', 'aria-hidden': true }, ticks.map(function (t) { var p = pct(t); return h('span', { key: t, className: cx('pg-slider__tick', p > lo && p < hi && 'is-in'), style: { left: p + '%' } }); })) : null),
         vals.map(function (v, i) {
           return h('span', {
             key: i, className: cx('pg-slider__thumb', dragging[0] === i && 'is-active'), style: { left: pct(v) + '%' },
             role: 'slider', tabIndex: props.disabled ? -1 : 0,
             'aria-label': props.label ? (isRange ? props.label + ' ' + names[i].toLowerCase() : props.label) : names[i],
-            'aria-valuemin': isRange && i === 1 ? vals[0] + gapMin : min, 'aria-valuemax': isRange && i === 0 ? vals[1] - gapMin : max,
+            'aria-valuemin': isRange && i > 0 ? vals[i - 1] + gapMin : min, 'aria-valuemax': isRange && i < vals.length - 1 ? vals[i + 1] - gapMin : max,
             'aria-valuenow': v, 'aria-valuetext': fmt(v), 'aria-disabled': props.disabled || undefined,
             'aria-orientation': 'horizontal',
             onKeyDown: function (e) { if (!props.disabled) onKey(i, e); }
@@ -976,7 +980,7 @@
         })),
       props.showMinMax !== false ? h('div', { className: 'pg-slider__ends', 'aria-hidden': true }, h('span', null, fmt(min)), h('span', null, fmt(max))) : null,
       props.hint ? h('p', { className: 'pg-slider__hint' }, props.hint) : null,
-      props.name ? (isRange ? [h('input', { key: 'a', type: 'hidden', name: props.name + '[min]', value: vals[0] }), h('input', { key: 'b', type: 'hidden', name: props.name + '[max]', value: vals[1] })] : h('input', { type: 'hidden', name: props.name, value: vals[0] })) : null
+      props.name ? (vals.length === 2 ? [h('input', { key: 'a', type: 'hidden', name: props.name + '[min]', value: vals[0] }), h('input', { key: 'b', type: 'hidden', name: props.name + '[max]', value: vals[1] })] : isRange ? vals.map(function (x, k) { return h('input', { key: k, type: 'hidden', name: props.name + '[' + k + ']', value: x }); }) : h('input', { type: 'hidden', name: props.name, value: vals[0] })) : null
     );
   }
 

@@ -1942,17 +1942,14 @@ button.pg-chip:active:not(:disabled) { transform: scale(.96); }
 .pg-chip.is-selected .pg-chip__check { overflow: hidden; animation: pg-chip-check var(--duration-moderate) var(--ease-spring) both; }
 @keyframes pg-chip-check { from { max-width: 0; opacity: 0; transform: scale(.6); } to { max-width: 16px; opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { button.pg-chip:active:not(:disabled) { transform: none; } .pg-chip.is-selected .pg-chip__check { animation: none; } }
-
-/* Slider · liquid knob: 6px track, solid ink fill, a 24px solid knob in the same ink that
-   stretches along its motion while dragged (by speed) and springs back round */
-.pg-slider__track { height: 6px; margin-top: -3px; background: var(--color-bg-hover); }
-.pg-slider__fill { background: var(--color-text-primary); }
-.pg-slider__thumb, .pg-slider__thumb.is-active { width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 0; border-radius: 50%; background: none; box-shadow: none; transform: none; }
-.pg-slider__blob { position: absolute; inset: 0; border-radius: 50%; background: var(--color-text-primary); will-change: transform; }
-.pg-slider__thumb:focus-visible { border: 0; box-shadow: 0 0 0 2px var(--color-bg-default), 0 0 0 4px var(--color-border-focus); }
-.pg-slider__thumb.is-active:focus-visible { box-shadow: none; }
-.pg-slider.is-disabled .pg-slider__fill, .pg-slider.is-disabled .pg-slider__blob { background: var(--color-border-strong); }
-.pg-slider.is-disabled .pg-slider__thumb { border: 0; }
-.pg-slider__area { margin: 0 12px; }
-[data-theme=dark] .pg-slider__track { background: var(--color-border-default); }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pg-slider__track { background: var(--color-border-default); }}
+/* Slider · liquid knob and options. The thumb keeps its look (20px white, 1px border-strong, shadow-100);
+   its inner blob carries the look and the stretch, so the focus ring stays round. */
+.pg-slider__thumb, .pg-slider__thumb.is-active { background: none; border: 0; box-shadow: none; transform: none; }
+.pg-slider__blob { position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; background: var(--color-bg-default); border: 1px solid var(--color-border-strong); box-shadow: var(--shadow-100); will-change: transform; transition: box-shadow var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.pg-slider__thumb:focus-visible { box-shadow: none; }
+.pg-slider__thumb:focus-visible .pg-slider__blob, .pg-slider__thumb.is-active .pg-slider__blob { border-color: var(--color-border-focus); box-shadow: var(--shadow-100), 0 0 0 3px var(--color-border-default); }
+.pg-slider.is-disabled .pg-slider__blob { box-shadow: none; border-color: var(--color-border-default); }
+.pg-slider__ticks { position: absolute; inset: 0; pointer-events: none; }
+.pg-slider__tick { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--color-border-strong); }
+.pg-slider__tick.is-in { background: var(--color-bg-default); opacity: .7; }
+.pg-slider--static .pg-slider__thumb, .pg-slider--static .pg-slider__fill, .pg-slider--static.is-dragging .pg-slider__thumb, .pg-slider--static.is-dragging .pg-slider__fill { transition: none; }
