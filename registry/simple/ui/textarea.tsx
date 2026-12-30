@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Field as FieldPrimitive } from "@base-ui/react/field"
-import { IconGripHorizontal } from "@tabler/icons-react"
+import { IconSlashes } from "@tabler/icons-react"
 
 import { cn } from "@/lib/utils"
 
@@ -11,7 +11,7 @@ type TextareaProps = React.ComponentProps<"textarea"> & {
   resizable?: boolean
 }
 
-/** A multi-line input, 72px minimum. A Tabler GripHorizontal in the bottom-right corner resizes it vertically
+/** A multi-line input, 72px minimum. Tabler slashes (two diagonal lines) in the bottom-right corner resizes it vertically
  *  (the browser's own grip is hidden so it looks the same everywhere). Inside a Field it gets the label and error wiring. */
 function Textarea({ className, resizable = true, disabled, ...props }: TextareaProps) {
   const ref = React.useRef<HTMLTextAreaElement | null>(null)
@@ -59,7 +59,7 @@ function Textarea({ className, resizable = true, disabled, ...props }: TextareaP
           onPointerDown={startResize}
           className="absolute right-1.5 bottom-1 inline-flex cursor-ns-resize touch-none rounded-(--radius-sm) p-0.5 text-(--color-text-muted) hover:text-(--color-text-tertiary)"
         >
-          <IconGripHorizontal size={16} stroke={1.25} />
+          <IconSlashes size={16} stroke={1.25} />
         </span>
       )}
     </div>
